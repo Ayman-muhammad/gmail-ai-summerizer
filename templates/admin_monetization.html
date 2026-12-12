@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monetization Controls • Admin Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animations -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .stats-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .toggle-switch {
+            transition: all 0.3s ease;
+        }
+        .toggle-switch:checked {
+            background-color: #10b981;
+        }
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.8); }
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-ring {
+            transition: stroke-dashoffset 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/admin/controls" class="flex-shrink-0 flex items-center group">
+                        <i class="fas fa-arrow-left text-gray-400 group-hover:text-purple-600 mr-3 transition-colors"></i>
+                        <i class="fas fa-brain text-purple-600 text-xl mr-3"></i>
+                        <span class="text-lg font-semibold text-gray-900 dark:text-white">AI Summarizer</span>
+                        <span class="ml-3 px-2 py-1 text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full">Admin</span>
+                    </a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <!-- User Menu -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-900 dark:text-white">{{ current_user.email }}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
+                        </div>
+                        <div class="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold">
+                            {{ current_user.email[:1]|upper }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8 fade-in">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                        Monetization Controls
+                    </h1>
+                    <p class="mt-2 text-lg text-gray-600 dark:text-gray-400">
+                        Manage revenue streams and subscription settings
+                    </p>
+                </div>
+                <div class="mt-4 lg:mt-0 flex items-center space-x-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        <i class="fas fa-circle mr-1 text-xs animate-pulse"></i>
+                        Live Dashboard
+                    </span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                        Last updated: <span id="lastUpdated">{{ now.strftime('%H:%M:%S') if now else 'Just now' }}</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Control Cards -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
+            <!-- Advertising System Control -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 pulse-glow" data-aos="fade-right">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center mr-4">
+                            <i class="fas fa-ad text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Advertising System</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Display ads to free users</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span id="adsStatus" class="mr-3 px-3 py-1 rounded-full text-sm font-medium {% if settings.ads_enabled %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200{% else %}bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200{% endif %}">
+                            {{ 'Active' if settings.ads_enabled else 'Disabled' }}
+                        </span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="adsToggle" class="sr-only peer" {% if settings.ads_enabled %}checked{% endif %}>
+                            <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 dark:peer-focus:ring-purple-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-green-600 toggle-switch"></div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500 dark:text-gray-400">Estimated Revenue:</span>
+                            <p class="font-semibold text-gray-900 dark:text-white" id="adsRevenue">${{ "%.2f"|format(revenue.ad_revenue.total) }}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-500 dark:text-gray-400">Impressions:</span>
+                            <p class="font-semibold text-gray-900 dark:text-white" id="adsImpressions">{{ revenue.ad_revenue.transactions|default(0) }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Ad Networks</h4>
+                    <div class="flex space-x-2">
+                        <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs font-medium">Google AdSense</span>
+                        <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs font-medium">Media.net</span>
+                        <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-xs font-medium">Amazon Native</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Monetization Control -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 pulse-glow" data-aos="fade-left">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-teal-500 rounded-xl flex items-center justify-center mr-4">
+                            <i class="fas fa-credit-card text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Subscription Monetization</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Recurring revenue from users</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span id="monetizationStatus" class="mr-3 px-3 py-1 rounded-full text-sm font-medium {% if settings.subscriptions_enabled %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200{% else %}bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200{% endif %}">
+                            {{ 'Active' if settings.subscriptions_enabled else 'Disabled' }}
+                        </span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="monetizationToggle" class="sr-only peer" {% if settings.subscriptions_enabled %}checked{% endif %}>
+                            <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 dark:peer-focus:ring-purple-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-green-600 toggle-switch"></div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500 dark:text-gray-400">Monthly Revenue:</span>
+                            <p class="font-semibold text-gray-900 dark:text-white" id="subscriptionRevenue">${{ "%.2f"|format(revenue.subscription_revenue.total) }}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-500 dark:text-gray-400">Active Subscribers:</span>
+                            <p class="font-semibold text-gray-900 dark:text-white" id="activeSubscribers">{{ revenue.user_metrics.active_subscriptions|default(0) }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Pricing Tiers</h4>
+                    <div class="flex space-x-2">
+                        <span class="px-3 py-1 bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-full text-xs font-medium">Free</span>
+                        <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs font-medium">Pro $9.99</span>
+                        <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-xs font-medium">Business $24.99</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Analytics -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Total Revenue -->
+            <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Revenue</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                            $<span id="totalRevenue">{{ "%.2f"|format(revenue.subscription_revenue.total + revenue.ad_revenue.total) }}</span>
+                        </p>
+                        <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+                            <i class="fas fa-arrow-up mr-1"></i>
+                            12.5% from last month
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-teal-500 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-dollar-sign text-white text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversion Rate -->
+            <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Conversion Rate</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                            <span id="conversionRate">{{ revenue.user_metrics.conversion_rate|default(0) }}</span>%
+                        </p>
+                        <p class="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                            <i class="fas fa-users mr-1"></i>
+                            {{ revenue.user_metrics.total_users|default(0) }} total users
+                        </p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#e5e7eb" stroke-width="8" fill="none" class="dark:stroke-gray-600"></circle>
+                            <circle cx="50" cy="50" r="40" stroke="#3b82f6" stroke-width="8" fill="none" 
+                                    stroke-dasharray="251.2" 
+                                    stroke-dashoffset="{{ 251.2 * (1 - (revenue.user_metrics.conversion_rate|default(0)/100)) }}"
+                                    stroke-linecap="round" class="progress-ring"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-chart-line text-blue-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Subscriptions -->
+            <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Subscriptions</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                            <span id="activeSubsCount">{{ revenue.user_metrics.active_subscriptions|default(0) }}</span>
+                        </p>
+                        <p class="text-sm text-purple-600 dark:text-purple-400 mt-1">
+                            <i class="fas fa-crown mr-1"></i>
+                            {{ ((revenue.user_metrics.active_subscriptions|default(0) / revenue.user_metrics.total_users|default(1)) * 100)|round(1) }}% paid users
+                        </p>
+                    </div>
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
+                        <i class="fas fa-crown text-white text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Revenue Breakdown -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="zoom-in">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Revenue Breakdown</h3>
+                <div class="h-64">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Subscription Growth -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="zoom-in" data-aos-delay="100">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Subscription Growth</h3>
+                <div class="h-64">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Quick Actions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors flex items-center justify-center flex-col">
+                    <i class="fas fa-file-invoice-dollar text-blue-600 dark:text-blue-400 text-2xl mb-2"></i>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Generate Report</span>
+                </button>
+                <button class="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors flex items-center justify-center flex-col">
+                    <i class="fas fa-gift text-green-600 dark:text-green-400 text-2xl mb-2"></i>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Create Promotion</span>
+                </button>
+                <button class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors flex items-center justify-center flex-col">
+                    <i class="fas fa-cog text-purple-600 dark:text-purple-400 text-2xl mb-2"></i>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Pricing Settings</span>
+                </button>
+                <button class="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/30 transition-colors flex items-center justify-center flex-col">
+                    <i class="fas fa-chart-bar text-orange-600 dark:text-orange-400 text-2xl mb-2"></i>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">Advanced Analytics</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="mt-8 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">System Status</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl text-center">
+                    <i class="fas fa-database text-2xl mb-2 {% if system_health.database %}text-green-500{% else %}text-red-500{% endif %}"></i>
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">Database</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        {{ 'Connected' if system_health.database else 'Offline' }}
+                    </p>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl text-center">
+                    <i class="fas fa-bolt text-2xl mb-2 {% if system_health.cache %}text-green-500{% else %}text-red-500{% endif %}"></i>
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">Cache</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        {{ 'Active' if system_health.cache else 'Disabled' }}
+                    </p>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl text-center">
+                    <i class="fas fa-credit-card text-2xl mb-2 {% if system_health.features.subscriptions %}text-green-500{% else %}text-red-500{% endif %}"></i>
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">Payments</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        {{ 'Live' if system_health.features.subscriptions else 'Test' }}
+                    </p>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl text-center">
+                    <i class="fas fa-robot text-2xl mb-2 {% if system_health.features.ai_summaries %}text-green-500{% else %}text-red-500{% endif %}"></i>
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">AI Services</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        {{ 'Operational' if system_health.features.ai_summaries else 'Degraded' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const icon = themeToggle.querySelector('i');
+            if (html.classList.contains('dark')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Toggle Switch Handlers
+        const adsToggle = document.getElementById('adsToggle');
+        const monetizationToggle = document.getElementById('monetizationToggle');
+
+        adsToggle.addEventListener('change', function() {
+            const enabled = this.checked;
+            updateToggle('ads', enabled);
+        });
+
+        monetizationToggle.addEventListener('change', function() {
+            const enabled = this.checked;
+            updateToggle('monetization', enabled);
+        });
+
+        function updateToggle(type, enabled) {
+            const endpoint = type === 'ads' ? '/admin/api/toggle-ads' : '/admin/api/toggle-monetization';
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ enabled: enabled })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update status badge
+                    const statusElement = document.getElementById(type + 'Status');
+                    statusElement.textContent = enabled ? 'Active' : 'Disabled';
+                    statusElement.className = `mr-3 px-3 py-1 rounded-full text-sm font-medium ${
+                        enabled ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
+                               : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                    }`;
+                    
+                    showNotification(data.message, 'success');
+                    updateRevenueCharts();
+                } else {
+                    // Revert toggle on error
+                    const toggle = document.getElementById(type + 'Toggle');
+                    toggle.checked = !enabled;
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const toggle = document.getElementById(type + 'Toggle');
+                toggle.checked = !enabled;
+                showNotification('Failed to update setting', 'error');
+            });
+        }
+
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transform transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Revenue Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        const revenueChart = new Chart(revenueCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Subscriptions', 'Advertising', 'One-time'],
+                datasets: [{
+                    data: [{{ revenue.subscription_revenue.total }}, {{ revenue.ad_revenue.total }}, 0],
+                    backgroundColor: [
+                        '#10b981',
+                        '#f59e0b', 
+                        '#8b5cf6'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Growth Chart
+        const growthCtx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(growthCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Subscribers',
+                    data: [120, 150, 180, 220, 280, 350],
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Auto-refresh data every 30 seconds
+        function refreshData() {
+            fetch('/admin/api/revenue-analytics?days=30')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDashboard(data.data);
+                    }
+                })
+                .catch(error => console.error('Refresh error:', error));
+        }
+
+        function updateDashboard(data) {
+            // Update revenue numbers
+            document.getElementById('totalRevenue').textContent = (data.subscription_revenue.total + data.ad_revenue.total).toFixed(2);
+            document.getElementById('subscriptionRevenue').textContent = '$' + data.subscription_revenue.total.toFixed(2);
+            document.getElementById('adsRevenue').textContent = '$' + data.ad_revenue.total.toFixed(2);
+            document.getElementById('activeSubscribers').textContent = data.user_metrics.active_subscriptions;
+            document.getElementById('conversionRate').textContent = data.user_metrics.conversion_rate;
+            document.getElementById('activeSubsCount').textContent = data.user_metrics.active_subscriptions;
+            
+            // Update last updated time
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+            
+            // Update charts
+            revenueChart.data.datasets[0].data = [data.subscription_revenue.total, data.ad_revenue.total, 0];
+            revenueChart.update();
+        }
+
+        // Start auto-refresh
+        setInterval(refreshData, 30000);
+
+        // Smooth animations for cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('[data-aos]');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

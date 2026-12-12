@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="AI-powered email summarization that learns from your behavior. Save hours with smart, personalized email summaries.">
+    <meta name="keywords" content="email, AI, summarization, productivity, Gmail, automation">
+    <meta name="author" content="{{ company_name }}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='static/css/main.css') }}">
+    
+    <!-- Block for page-specific CSS -->
+    {% block styles %}{% endblock %}
+    
+    <!-- CSRF Protection -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+                <span class="flash-text">{{ message }}</span>
+                <button class="flash-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <div class="nav-brand">
+                <a href="{{ url_for('index') }}" class="brand-link">
+                    <i class="fas fa-robot brand-icon"></i>
+                    <span class="brand-text">{{ app_name }}</span>
+                </a>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <div class="nav-menu">
+                {% if current_user.is_authenticated %}
+                    <!-- Authenticated User Menu -->
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </a>
+                    
+                    {% if enable_subscriptions %}
+                    <a href="{{ url_for('pricing') }}" class="nav-link">
+                        <i class="fas fa-crown"></i>
+                        Upgrade
+                    </a>
+                    {% endif %}
+
+                    <!-- User Dropdown -->
+                    <div class="nav-dropdown">
+                        <button class="nav-dropdown-btn">
+                            <img src="{{ current_user.avatar_url or url_for('static', filename='images/default-avatar.png') }}" 
+                                 alt="{{ current_user.name }}" class="user-avatar">
+                            <span class="user-name">{{ current_user.name }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="nav-dropdown-content">
+                            <a href="{{ url_for('dashboard') }}" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showAccountModal()">
+                                <i class="fas fa-user-cog"></i>
+                                Account Settings
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showPreferencesModal()">
+                                <i class="fas fa-brain"></i>
+                                AI Preferences
+                            </a>
+                            
+                            {% if current_user.is_admin %}
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('admin_dashboard') }}" class="dropdown-item admin-item">
+                                <i class="fas fa-shield-alt"></i>
+                                Admin Panel
+                            </a>
+                            {% endif %}
+                            
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('auth.logout') }}" class="dropdown-item logout-item">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <!-- Guest Menu -->
+                    <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+                    <a href="{{ url_for('features') }}" class="nav-link">Features</a>
+                    
+                    {% if enable_subscriptions %}
+                    <a href="{{ url_for('pricing') }}" class="nav-link">Pricing</a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('auth.login') }}" class="nav-link nav-btn-primary">
+                        <i class="fab fa-google"></i>
+                        Sign In with Google
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="mobile-nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                {% if enable_subscriptions %}
+                <a href="{{ url_for('pricing') }}" class="mobile-nav-link">
+                    <i class="fas fa-crown"></i>
+                    Upgrade
+                </a>
+                {% endif %}
+                <a href="#" class="mobile-nav-link" onclick="showAccountModal()">
+                    <i class="fas fa-user-cog"></i>
+                    Account
+                </a>
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}" class="mobile-nav-link admin-item">
+                    <i class="fas fa-shield-alt"></i>
+                    Admin
+                </a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}" class="mobile-nav-link logout-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            {% else %}
+                <a href="{{ url_for('index') }}" class="mobile-nav-link">Home</a>
+                <a href="{{ url_for('features') }}" class="mobile-nav-link">Features</a>
+                {% if enable_subscriptions %}
+                <a href="{{ url_for('pricing') }}" class="mobile-nav-link">Pricing</a>
+                {% endif %}
+                <a href="{{ url_for('auth.login') }}" class="mobile-nav-link nav-btn-primary">
+                    <i class="fab fa-google"></i>
+                    Sign In
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}
+        <!-- Page-specific content goes here -->
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <!-- Brand Section -->
+            <div class="footer-brand">
+                <div class="brand-logo">
+                    <i class="fas fa-robot"></i>
+                    <span>{{ app_name }}</span>
+                </div>
+                <p class="footer-description">
+                    AI-powered email summarization that learns from you. 
+                    Save time and focus on what matters.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link" aria-label="GitHub">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" class="social-link" aria-label="LinkedIn">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Product Links -->
+            <div class="footer-section">
+                <h3 class="footer-title">Product</h3>
+                <a href="{{ url_for('features') }}" class="footer-link">Features</a>
+                {% if enable_subscriptions %}
+                <a href="{{ url_for('pricing') }}" class="footer-link">Pricing</a>
+                {% endif %}
+                <a href="#" class="footer-link">API</a>
+                <a href="#" class="footer-link">Integrations</a>
+            </div>
+
+            <!-- Support Links -->
+            <div class="footer-section">
+                <h3 class="footer-title">Support</h3>
+                <a href="#" class="footer-link">Documentation</a>
+                <a href="#" class="footer-link">Help Center</a>
+                <a href="#" class="footer-link">Contact</a>
+                <a href="#" class="footer-link">Status</a>
+            </div>
+
+            <!-- Company Links -->
+            <div class="footer-section">
+                <h3 class="footer-title">Company</h3>
+                <a href="#" class="footer-link">About</a>
+                <a href="#" class="footer-link">Blog</a>
+                <a href="#" class="footer-link">Careers</a>
+                <a href="#" class="footer-link">Privacy</a>
+                <a href="#" class="footer-link">Terms</a>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="footer-bottom">
+            <div class="footer-bottom-container">
+                <p class="copyright">
+                    &copy; {{ current_year }} {{ company_name }}. All rights reserved.
+                </p>
+                <div class="footer-bottom-links">
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                    <a href="#" class="footer-link">Terms of Service</a>
+                    <a href="#" class="footer-link">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-robot fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Account Settings Modal -->
+    <div id="accountModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Account Settings</h3>
+                <button class="modal-close" onclick="closeAccountModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="account-info">
+                    <img src="{{ current_user.avatar_url or url_for('static', filename='images/default-avatar.png') }}" 
+                         alt="{{ current_user.name }}" class="account-avatar">
+                    <div class="account-details">
+                        <h4>{{ current_user.name }}</h4>
+                        <p>{{ current_user.email }}</p>
+                        <small>Member since {{ current_user.created_at.strftime('%B %Y') }}</small>
+                    </div>
+                </div>
+                
+                <div class="account-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ current_user.usage_stats.get('emails_processed', 0) }}</span>
+                        <span class="stat-label">Emails Processed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ current_user.usage_stats.get('summaries_generated', 0) }}</span>
+                        <span class="stat-label">Summaries Generated</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAccountModal()">Close</button>
+                <button class="btn btn-danger" onclick="showDeactivateConfirm()">Deactivate Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Preferences Modal -->
+    <div id="preferencesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>AI Learning Preferences</h3>
+                <button class="modal-close" onclick="closePreferencesModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="preferencesForm" onsubmit="updatePreferences(event)">
+                    <div class="form-group">
+                        <label for="summaryStyle">Summary Style</label>
+                        <select id="summaryStyle" name="summary_style" class="form-select">
+                            <option value="bullet_points" {% if current_user.learning_preferences.summary_style == 'bullet_points' %}selected{% endif %}>
+                                Bullet Points
+                            </option>
+                            <option value="paragraph" {% if current_user.learning_preferences.summary_style == 'paragraph' %}selected{% endif %}>
+                                Paragraph
+                            </option>
+                            <option value="executive" {% if current_user.learning_preferences.summary_style == 'executive' %}selected{% endif %}>
+                                Executive Brief
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="detailLevel">Detail Level</label>
+                        <select id="detailLevel" name="detail_level" class="form-select">
+                            <option value="brief" {% if current_user.learning_preferences.detail_level == 'brief' %}selected{% endif %}>
+                                Brief
+                            </option>
+                            <option value="balanced" {% if current_user.learning_preferences.detail_level == 'balanced' %}selected{% endif %}>
+                                Balanced
+                            </option>
+                            <option value="detailed" {% if current_user.learning_preferences.detail_level == 'detailed' %}selected{% endif %}>
+                                Detailed
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="enable_learning" 
+                                   {% if current_user.learning_preferences.get('enable_learning', true) %}checked{% endif %}>
+                            Enable AI Learning
+                        </label>
+                        <small>Allow the AI to learn from your email patterns and preferences</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePreferencesModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="updatePreferences()">Save Preferences</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Block for page-specific JavaScript -->
+    {% block scripts %}{% endblock %}
+
+    <!-- Analytics (if ads enabled) -->
+    {% if enable_ads %}
+    <script>
+        // Ad analytics code would go here
+        console.log('Ad analytics enabled');
+    </script>
+    {% endif %}
+</body>
+</html>

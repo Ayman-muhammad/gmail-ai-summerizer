@@ -1,0 +1,1393 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | {{ app_name }}{% endblock %}
+
+{% block body_class %}admin-page{% endblock %}
+
+{% block styles %}
+<style>
+    /* ======================= */
+    /* ADMIN DASHBOARD LAYOUT */
+    /* ======================= */
+    .admin-dashboard {
+        padding: var(--space-8) 0;
+        background: var(--gray-50);
+        min-height: calc(100vh - 140px);
+    }
+
+    .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 var(--space-6);
+    }
+
+    .admin-header {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        box-shadow: var(--shadow-md);
+        margin-bottom: var(--space-8);
+    }
+
+    .admin-title {
+        font-size: var(--font-size-3xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: var(--space-2);
+    }
+
+    .admin-subtitle {
+        color: var(--gray-600);
+        margin-bottom: var(--space-6);
+    }
+
+    /* ======================= */
+    /* ADMIN NAVIGATION */
+    /* ======================= */
+    .admin-nav {
+        display: flex;
+        gap: var(--space-4);
+        border-bottom: 2px solid var(--gray-200);
+        margin-bottom: var(--space-8);
+        flex-wrap: wrap;
+    }
+
+    .admin-nav-link {
+        padding: var(--space-3) var(--space-6);
+        border: none;
+        background: none;
+        color: var(--gray-600);
+        font-weight: 500;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all var(--transition-fast);
+        white-space: nowrap;
+    }
+
+    .admin-nav-link:hover {
+        color: var(--primary-color);
+    }
+
+    .admin-nav-link.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+    }
+
+    /* ======================= */
+    /* MONETIZATION CONTROLS */
+    /* ======================= */
+    .admin-section {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-8);
+        box-shadow: var(--shadow-md);
+        margin-bottom: var(--space-8);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+        margin-bottom: var(--space-8);
+        padding-bottom: var(--space-4);
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .section-title {
+        font-size: var(--font-size-2xl);
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .section-actions {
+        display: flex;
+        gap: var(--space-3);
+    }
+
+    .toggle-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-6);
+    }
+
+    .toggle-card {
+        background: var(--gray-50);
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        transition: all var(--transition-fast);
+    }
+
+    .toggle-card.active {
+        border-color: var(--primary-color);
+        background: rgba(66, 133, 244, 0.05);
+    }
+
+    .toggle-header {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+        margin-bottom: var(--space-4);
+    }
+
+    .toggle-title {
+        font-size: var(--font-size-lg);
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .toggle-description {
+        color: var(--gray-600);
+        margin-bottom: var(--space-4);
+        line-height: 1.5;
+    }
+
+    .toggle-stats {
+        display: flex;
+        gap: var(--space-6);
+        margin-top: var(--space-4);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--gray-200);
+    }
+
+    .stat {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: var(--font-size-xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        display: block;
+    }
+
+    .stat-label {
+        font-size: var(--font-size-sm);
+        color: var(--gray-600);
+    }
+
+    /* ======================= */
+    /* TOGGLE SWITCH */
+    /* ======================= */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 30px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: var(--gray-300);
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+        background-color: var(--primary-color);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(30px);
+    }
+
+    /* ======================= */
+    /* PRICING CONFIGURATION */
+    /* ======================= */
+    .pricing-config {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-6);
+    }
+
+    .pricing-tier {
+        background: var(--white);
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        transition: all var(--transition-fast);
+    }
+
+    .pricing-tier.featured {
+        border-color: var(--primary-color);
+        transform: scale(1.02);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .tier-header {
+        text-align: center;
+        margin-bottom: var(--space-6);
+        padding-bottom: var(--space-4);
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .tier-name {
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: var(--space-2);
+    }
+
+    .tier-price {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--gray-900);
+    }
+
+    .tier-period {
+        color: var(--gray-600);
+        font-size: var(--font-size-sm);
+    }
+
+    .tier-features {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        margin-bottom: var(--space-6);
+    }
+
+    .tier-feature {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+        color: var(--gray-700);
+    }
+
+    .tier-feature i {
+        color: var(--secondary-color);
+    }
+
+    .config-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: var(--gray-800);
+        font-size: var(--font-size-sm);
+    }
+
+    /* ======================= */
+    /* ANALYTICS DASHBOARD */
+    /* ======================= */
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-6);
+        margin-bottom: var(--space-8);
+    }
+
+    .analytics-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        box-shadow: var(--shadow-md);
+    }
+
+    .analytics-card.large {
+        grid-column: span 2;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+        margin-bottom: var(--space-4);
+    }
+
+    .card-title {
+        font-size: var(--font-size-lg);
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .revenue-chart {
+        height: 200px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-weight: 600;
+    }
+
+    .user-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-4);
+    }
+
+    .user-stat {
+        text-align: center;
+        padding: var(--space-4);
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+    }
+
+    .user-stat-value {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        display: block;
+    }
+
+    .user-stat-label {
+        font-size: var(--font-size-sm);
+        color: var(--gray-600);
+    }
+
+    /* ======================= */
+    /* USER MANAGEMENT */
+    /* ======================= */
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+    }
+
+    .users-table th,
+    .users-table td {
+        padding: var(--space-4);
+        text-align: left;
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .users-table th {
+        background: var(--gray-50);
+        font-weight: 600;
+        color: var(--gray-700);
+        font-size: var(--font-size-sm);
+    }
+
+    .users-table tr:hover {
+        background: var(--gray-50);
+    }
+
+    .user-avatar-small {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-full);
+        object-fit: cover;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+    }
+
+    .user-details h4 {
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: var(--space-1);
+    }
+
+    .user-email {
+        color: var(--gray-600);
+        font-size: var(--font-size-sm);
+    }
+
+    .subscription-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+    }
+
+    .subscription-badge.free {
+        background: var(--gray-200);
+        color: var(--gray-700);
+    }
+
+    .subscription-badge.pro {
+        background: var(--primary-color);
+        color: var(--white);
+    }
+
+    .subscription-badge.premium {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        color: var(--gray-900);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: var(--space-2);
+    }
+
+    /* ======================= */
+    /* SYSTEM CONFIGURATION */
+    /* ======================= */
+    .config-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-6);
+    }
+
+    .config-card {
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+    }
+
+    .config-card h4 {
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: var(--space-3);
+    }
+
+    .config-options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+    }
+
+    .config-option {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+    }
+
+    .config-label {
+        font-size: var(--font-size-sm);
+        color: var(--gray-700);
+    }
+
+    /* ======================= */
+    /* RESPONSIVE DESIGN */
+    /* ======================= */
+    @media (max-width: 1024px) {
+        .analytics-card.large {
+            grid-column: span 1;
+        }
+
+        .pricing-config {
+            grid-template-columns: 1fr;
+        }
+
+        .toggle-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .admin-container {
+            padding: 0 var(--space-4);
+        }
+
+        .section-header {
+            flex-direction: column;
+            gap: var(--space-4);
+            align-items: flex-start;
+        }
+
+        .admin-nav {
+            overflow-x: auto;
+            padding-bottom: var(--space-2);
+        }
+
+        .users-table {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .user-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .config-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="admin-container">
+        <!-- Admin Header -->
+        <header class="admin-header">
+            <h1 class="admin-title">Admin Dashboard</h1>
+            <p class="admin-subtitle">
+                Manage your {{ app_name }} instance, configure monetization, and monitor system performance.
+            </p>
+            
+            <div class="admin-nav">
+                <button class="admin-nav-link active" onclick="switchAdminTab('monetization')">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Monetization
+                </button>
+                <button class="admin-nav-link" onclick="switchAdminTab('analytics')">
+                    <i class="fas fa-chart-bar"></i>
+                    Analytics
+                </button>
+                <button class="admin-nav-link" onclick="switchAdminTab('users')">
+                    <i class="fas fa-users"></i>
+                    User Management
+                </button>
+                <button class="admin-nav-link" onclick="switchAdminTab('system')">
+                    <i class="fas fa-cog"></i>
+                    System Configuration
+                </button>
+            </div>
+        </header>
+
+        <!-- In admin.html -->
+<a href="{{ url_for('analytics_dashboard') }}" 
+class="block p-6 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl text-white hover:from-blue-600 hover:to-cyan-600 transition-all">
+ <i class="fas fa-chart-line text-2xl mb-3"></i>
+ <h3 class="text-xl font-semibold mb-2">Analytics Dashboard</h3>
+ <p class="opacity-90">Advanced business intelligence</p>
+</a>
+
+        <!-- Monetization Section -->
+        <section id="monetization-section" class="admin-section">
+            <div class="section-header">
+                <h2 class="section-title">Monetization Controls</h2>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="saveMonetizationSettings()">
+                        <i class="fas fa-save"></i>
+                        Save Settings
+                    </button>
+                    <button class="btn btn-primary" onclick="testPaymentSystem()">
+                        <i class="fas fa-test-tube"></i>
+                        Test Payments
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feature Toggles -->
+            <div class="toggle-grid">
+                <div class="toggle-card" id="subscriptions-toggle">
+                    <div class="toggle-header">
+                        <h3 class="toggle-title">Subscription System</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enable-subscriptions" {{ 'checked' if config.ENABLE_SUBSCRIPTIONS else '' }}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="toggle-description">
+                        Enable subscription tiers and recurring payments. Users can upgrade to Pro and Premium plans.
+                    </p>
+                    <div class="toggle-stats">
+                        <div class="stat">
+                            <span class="stat-value" id="active-subscriptions">{{ stats.active_subscriptions }}</span>
+                            <span class="stat-label">Active Subscriptions</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="mrr">${{ "%.2f"|format(stats.mrr / 100) }}</span>
+                            <span class="stat-label">Monthly Revenue</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toggle-card" id="ads-toggle">
+                    <div class="toggle-header">
+                        <h3 class="toggle-title">Advertising System</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enable-ads" {{ 'checked' if config.ENABLE_ADS else '' }}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="toggle-description">
+                        Display non-intrusive ads to free users. Generate additional revenue streams.
+                    </p>
+                    <div class="toggle-stats">
+                        <div class="stat">
+                            <span class="stat-value" id="ad-revenue">${{ "%.2f"|format(stats.ad_revenue / 100) }}</span>
+                            <span class="stat-label">Ad Revenue</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="ad-impressions">{{ stats.ad_impressions }}</span>
+                            <span class="stat-label">Impressions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toggle-card" id="affiliate-toggle">
+                    <div class="toggle-header">
+                        <h3 class="toggle-title">Affiliate Marketing</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enable-affiliate" {{ 'checked' if config.ENABLE_AFFILIATE_MARKETING else '' }}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="toggle-description">
+                        Recommend relevant tools and services to users and earn commission on referrals.
+                    </p>
+                    <div class="toggle-stats">
+                        <div class="stat">
+                            <span class="stat-value" id="affiliate-earnings">${{ "%.2f"|format(stats.affiliate_earnings / 100) }}</span>
+                            <span class="stat-label">Affiliate Earnings</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="affiliate-clicks">{{ stats.affiliate_clicks }}</span>
+                            <span class="stat-label">Total Clicks</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing Configuration -->
+            <div class="section-header" style="margin-top: var(--space-12);">
+                <h2 class="section-title">Pricing Configuration</h2>
+                <p class="section-subtitle">Configure your subscription plans and pricing tiers</p>
+            </div>
+
+            <div class="pricing-config">
+                <!-- Free Tier -->
+                <div class="pricing-tier">
+                    <div class="tier-header">
+                        <h3 class="tier-name">Free</h3>
+                        <div class="tier-price">$0</div>
+                        <div class="tier-period">forever</div>
+                    </div>
+                    <ul class="tier-features">
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>50 email summaries/month</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Basic AI summarization</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Self-learning capabilities</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-times"></i>
+                            <span>Action item extraction</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-times"></i>
+                            <span>Priority detection</span>
+                        </li>
+                    </ul>
+                    <div class="config-form">
+                        <div class="form-group">
+                            <label class="form-label">Monthly Limit</label>
+                            <input type="number" class="form-input" value="50" min="0" max="1000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pro Tier -->
+                <div class="pricing-tier featured">
+                    <div class="tier-header">
+                        <h3 class="tier-name">Pro</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label class="form-label">Monthly Price</label>
+                                <input type="number" class="form-input" value="9.99" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="tier-features">
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>1,000 email summaries/month</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Advanced AI personalization</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Action item extraction</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Priority & sentiment detection</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Priority email support</span>
+                        </li>
+                    </ul>
+                    <div class="config-form">
+                        <div class="form-group">
+                            <label class="form-label">Monthly Limit</label>
+                            <input type="number" class="form-input" value="1000" min="100" max="10000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Premium Tier -->
+                <div class="pricing-tier">
+                    <div class="tier-header">
+                        <h3 class="tier-name">Premium</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label class="form-label">Monthly Price</label>
+                                <input type="number" class="form-input" value="24.99" min="0" max="500" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="tier-features">
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>10,000 email summaries/month</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>All Pro features included</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Team management dashboard</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>API access</span>
+                        </li>
+                        <li class="tier-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Custom AI model training</span>
+                        </li>
+                    </ul>
+                    <div class="config-form">
+                        <div class="form-group">
+                            <label class="form-label">Monthly Limit</label>
+                            <input type="number" class="form-input" value="10000" min="1000" max="100000">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics-section" class="admin-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title">Revenue & Usage Analytics</h2>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="exportAnalytics()">
+                        <i class="fas fa-download"></i>
+                        Export Data
+                    </button>
+                    <select class="form-select" onchange="updateAnalyticsPeriod(this.value)" style="width: 150px;">
+                        <option value="7d">Last 7 Days</option>
+                        <option value="30d" selected>Last 30 Days</option>
+                        <option value="90d">Last 90 Days</option>
+                        <option value="1y">Last Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytics-card large">
+                    <div class="card-header">
+                        <h3 class="card-title">Revenue Overview</h3>
+                    </div>
+                    <div class="revenue-chart">
+                        Revenue Chart - Last 30 Days
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3 class="card-title">User Statistics</h3>
+                    </div>
+                    <div class="user-stats">
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ stats.total_users }}</span>
+                            <span class="user-stat-label">Total Users</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ stats.active_users }}</span>
+                            <span class="user-stat-label">Active Users</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ stats.new_users }}</span>
+                            <span class="user-stat-label">New Users (30d)</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ "%.1f"|format(stats.activation_rate * 100) }}%</span>
+                            <span class="user-stat-label">Activation Rate</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Subscription Metrics</h3>
+                    </div>
+                    <div class="user-stats">
+                        <div class="user-stat">
+                            <span class="user-stat-value">${{ "%.2f"|format(stats.mrr / 100) }}</span>
+                            <span class="user-stat-label">Monthly Revenue</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">${{ "%.2f"|format(stats.arr / 100) }}</span>
+                            <span class="user-stat-label">Annual Revenue</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ "%.1f"|format(stats.churn_rate * 100) }}%</span>
+                            <span class="user-stat-label">Churn Rate</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">${{ "%.2f"|format(stats.ltv / 100) }}</span>
+                            <span class="user-stat-label">LTV</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3 class="card-title">AI Usage</h3>
+                    </div>
+                    <div class="user-stats">
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ stats.summaries_generated }}</span>
+                            <span class="user-stat-label">Summaries Generated</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ stats.api_calls }}</span>
+                            <span class="user-stat-label">API Calls</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ stats.learning_entities }}</span>
+                            <span class="user-stat-label">Learning Entities</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value">{{ "%.1f"|format(stats.avg_rating) }}/5</span>
+                            <span class="user-stat-label">Avg. Rating</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Management Section -->
+        <section id="users-section" class="admin-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title">User Management</h2>
+                <div class="section-actions">
+                    <input type="text" placeholder="Search users..." class="form-input" style="width: 250px;" onkeyup="filterUsers(this.value)">
+                    <button class="btn btn-primary" onclick="exportUserData()">
+                        <i class="fas fa-download"></i>
+                        Export Users
+                    </button>
+                </div>
+            </div>
+
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Subscription</th>
+                        <th>Usage</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <img src="{{ user.avatar_url or url_for('static', filename='images/default-avatar.png') }}" 
+                                     alt="{{ user.name }}" class="user-avatar-small">
+                                <div class="user-details">
+                                    <h4>{{ user.name }}</h4>
+                                    <div class="user-email">{{ user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="subscription-badge {{ user.subscription.tier.value if user.subscription else 'free' }}">
+                                {{ user.subscription.tier.value|title if user.subscription else 'Free' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="font-size: var(--font-size-sm);">
+                                {{ user.usage_stats.get('summaries_used', 0) }} / 
+                                {{ user.usage_stats.get('summaries_limit', 50) }} summaries
+                            </div>
+                        </td>
+                        <td>
+                            <span style="color: {{ 'var(--success-color)' if user.is_active else 'var(--error-color)' }};">
+                                {{ 'Active' if user.is_active else 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="font-size: var(--font-size-sm);">
+                                {{ user.created_at.strftime('%Y-%m-%d') }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-outline" onclick="viewUserDetails('{{ user.id }}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if not user.is_admin %}
+                                <button class="btn btn-sm btn-primary" onclick="toggleAdmin('{{ user.id }}')">
+                                    <i class="fas fa-shield-alt"></i>
+                                </button>
+                                {% endif %}
+                                <button class="btn btn-sm btn-danger" onclick="deactivateUser('{{ user.id }}')">
+                                    <i class="fas fa-ban"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- System Configuration Section -->
+        <section id="system-section" class="admin-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title">System Configuration</h2>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="saveSystemSettings()">
+                        <i class="fas fa-save"></i>
+                        Save Settings
+                    </button>
+                    <button class="btn btn-primary" onclick="clearCache()">
+                        <i class="fas fa-broom"></i>
+                        Clear Cache
+                    </button>
+                </div>
+            </div>
+
+            <div class="config-grid">
+                <div class="config-card">
+                    <h4>AI Features</h4>
+                    <div class="config-options">
+                        <div class="config-option">
+                            <span class="config-label">Knowledge Graph</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" {{ 'checked' if config.ENABLE_KNOWLEDGE_GRAPH else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">Personalization</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" {{ 'checked' if config.ENABLE_PERSONALIZATION else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">Action Extraction</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" {{ 'checked' if config.ENABLE_ACTION_EXTRACTION else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">Priority Scoring</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" {{ 'checked' if config.ENABLE_PRIORITY_SCORING else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-card">
+                    <h4>API Settings</h4>
+                    <div class="config-options">
+                        <div class="config-option">
+                            <span class="config-label">API Access</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" {{ 'checked' if config.ENABLE_API_ACCESS else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">Rate Limiting</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">Team Features</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" {{ 'checked' if config.ENABLE_TEAM_FEATURES else '' }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-card">
+                    <h4>Security & Privacy</h4>
+                    <div class="config-options">
+                        <div class="config-option">
+                            <span class="config-label">Data Encryption</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">Audit Logging</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">GDPR Compliance</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-card">
+                    <h4>Performance</h4>
+                    <div class="config-options">
+                        <div class="config-option">
+                            <span class="config-label">Caching</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">Background Jobs</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-option">
+                            <span class="config-label">CDN</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Admin Dashboard State
+    let currentAdminTab = 'monetization';
+    let monetizationSettings = {
+        subscriptions: {{ 'true' if config.ENABLE_SUBSCRIPTIONS else 'false' }},
+        ads: {{ 'true' if config.ENABLE_ADS else 'false' }},
+        affiliate: {{ 'true' if config.ENABLE_AFFILIATE_MARKETING else 'false' }}
+    };
+
+    // Initialize Admin Dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+        setupAdminEventListeners();
+        loadRealTimeStats();
+    });
+
+    // Tab Navigation
+    function switchAdminTab(tabName) {
+        // Hide all sections
+        document.querySelectorAll('[id$="-section"]').forEach(section => {
+            section.style.display = 'none';
+        });
+        
+        // Show selected section
+        document.getElementById(tabName + '-section').style.display = 'block';
+        
+        // Update active nav link
+        document.querySelectorAll('.admin-nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        currentAdminTab = tabName;
+        
+        // Load tab-specific data
+        switch(tabName) {
+            case 'analytics':
+                loadAnalyticsData();
+                break;
+            case 'users':
+                loadUsersData();
+                break;
+        }
+    }
+
+    // Monetization Controls
+    function setupAdminEventListeners() {
+        // Toggle switch event listeners
+        document.getElementById('enable-subscriptions').addEventListener('change', function() {
+            monetizationSettings.subscriptions = this.checked;
+            updateToggleCard('subscriptions-toggle', this.checked);
+        });
+
+        document.getElementById('enable-ads').addEventListener('change', function() {
+            monetizationSettings.ads = this.checked;
+            updateToggleCard('ads-toggle', this.checked);
+        });
+
+        document.getElementById('enable-affiliate').addEventListener('change', function() {
+            monetizationSettings.affiliate = this.checked;
+            updateToggleCard('affiliate-toggle', this.checked);
+        });
+    }
+
+    function updateToggleCard(cardId, isActive) {
+        const card = document.getElementById(cardId);
+        if (isActive) {
+            card.classList.add('active');
+        } else {
+            card.classList.remove('active');
+        }
+    }
+
+    async function saveMonetizationSettings() {
+        try {
+            showLoading();
+            
+            const settings = {
+                enable_subscriptions: document.getElementById('enable-subscriptions').checked,
+                enable_ads: document.getElementById('enable-ads').checked,
+                enable_affiliate: document.getElementById('enable-affiliate').checked,
+                pricing: {
+                    free_limit: document.querySelector('#monetization-section input[value="50"]').value,
+                    pro_price: document.querySelector('#monetization-section input[value="9.99"]').value,
+                    premium_price: document.querySelector('#monetization-section input[value="24.99"]').value
+                }
+            };
+
+            const response = await Utils.makeAPIRequest('/admin/monetization/settings', {
+                method: 'PUT',
+                body: JSON.stringify(settings)
+            });
+
+            Utils.showToast('Monetization settings saved successfully!', 'success');
+            
+        } catch (error) {
+            console.error('Failed to save monetization settings:', error);
+            Utils.showToast('Failed to save settings', 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    async function testPaymentSystem() {
+        try {
+            const response = await Utils.makeAPIRequest('/admin/payments/test', {
+                method: 'POST'
+            });
+
+            Utils.showToast('Payment system test completed successfully!', 'success');
+        } catch (error) {
+            console.error('Payment system test failed:', error);
+            Utils.showToast('Payment system test failed', 'error');
+        }
+    }
+
+    // Analytics Functions
+    async function loadAnalyticsData() {
+        try {
+            const response = await Utils.makeAPIRequest('/admin/analytics');
+            updateAnalyticsUI(response.data);
+        } catch (error) {
+            console.error('Failed to load analytics data:', error);
+        }
+    }
+
+    function updateAnalyticsPeriod(period) {
+        // Reload analytics data for the selected period
+        loadAnalyticsData();
+        Utils.showToast(`Updated analytics period to ${period}`, 'info');
+    }
+
+    function exportAnalytics() {
+        // Implement analytics export
+        Utils.showToast('Exporting analytics data...', 'info');
+    }
+
+    // User Management Functions
+    async function loadUsersData() {
+        try {
+            const response = await Utils.makeAPIRequest('/admin/users');
+            // Users are already loaded from server-side rendering
+        } catch (error) {
+            console.error('Failed to load users data:', error);
+        }
+    }
+
+    function filterUsers(searchTerm) {
+        const rows = document.querySelectorAll('.users-table tbody tr');
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm.toLowerCase()) ? '' : 'none';
+        });
+    }
+
+    async function toggleAdmin(userId) {
+        if (!confirm('Are you sure you want to grant admin privileges to this user?')) return;
+
+        try {
+            const response = await Utils.makeAPIRequest(`/admin/users/${userId}/toggle-admin`, {
+                method: 'POST'
+            });
+
+            Utils.showToast('Admin privileges updated successfully!', 'success');
+            setTimeout(() => window.location.reload(), 1000);
+        } catch (error) {
+            console.error('Failed to update admin privileges:', error);
+            Utils.showToast('Failed to update admin privileges', 'error');
+        }
+    }
+
+    async function deactivateUser(userId) {
+        if (!confirm('Are you sure you want to deactivate this user?')) return;
+
+        try {
+            const response = await Utils.makeAPIRequest(`/admin/users/${userId}/deactivate`, {
+                method: 'POST'
+            });
+
+            Utils.showToast('User deactivated successfully!', 'success');
+            setTimeout(() => window.location.reload(), 1000);
+        } catch (error) {
+            console.error('Failed to deactivate user:', error);
+            Utils.showToast('Failed to deactivate user', 'error');
+        }
+    }
+
+    function viewUserDetails(userId) {
+        // Implement user details view
+        Utils.showToast(`Viewing details for user ${userId}`, 'info');
+    }
+
+    function exportUserData() {
+        // Implement user data export
+        Utils.showToast('Exporting user data...', 'info');
+    }
+
+    // System Configuration Functions
+    async function saveSystemSettings() {
+        try {
+            const settings = {
+                // Collect all system settings from the form
+                ai_features: {
+                    knowledge_graph: document.querySelector('#system-section input[type="checkbox"]:nth-child(1)').checked,
+                    personalization: document.querySelector('#system-section input[type="checkbox"]:nth-child(2)').checked,
+                    action_extraction: document.querySelector('#system-section input[type="checkbox"]:nth-child(3)').checked,
+                    priority_scoring: document.querySelector('#system-section input[type="checkbox"]:nth-child(4)').checked
+                }
+                // Add other settings groups...
+            };
+
+            const response = await Utils.makeAPIRequest('/admin/system/settings', {
+                method: 'PUT',
+                body: JSON.stringify(settings)
+            });
+
+            Utils.showToast('System settings saved successfully!', 'success');
+        } catch (error) {
+            console.error('Failed to save system settings:', error);
+            Utils.showToast('Failed to save system settings', 'error');
+        }
+    }
+
+    async function clearCache() {
+        try {
+            const response = await Utils.makeAPIRequest('/admin/system/clear-cache', {
+                method: 'POST'
+            });
+
+            Utils.showToast('Cache cleared successfully!', 'success');
+        } catch (error) {
+            console.error('Failed to clear cache:', error);
+            Utils.showToast('Failed to clear cache', 'error');
+        }
+    }
+
+    // Real-time Stats
+    async function loadRealTimeStats() {
+        try {
+            const response = await Utils.makeAPIRequest('/admin/stats/realtime');
+            updateRealTimeStats(response.stats);
+        } catch (error) {
+            console.error('Failed to load real-time stats:', error);
+        }
+    }
+
+    function updateRealTimeStats(stats) {
+        // Update stats in the UI
+        if (stats.active_subscriptions) {
+            document.getElementById('active-subscriptions').textContent = stats.active_subscriptions;
+        }
+        if (stats.mrr) {
+            document.getElementById('mrr').textContent = `$${(stats.mrr / 100).toFixed(2)}`;
+        }
+        // Update other stats...
+    }
+
+    // Make functions available globally
+    window.switchAdminTab = switchAdminTab;
+    window.saveMonetizationSettings = saveMonetizationSettings;
+    window.testPaymentSystem = testPaymentSystem;
+    window.updateAnalyticsPeriod = updateAnalyticsPeriod;
+    window.exportAnalytics = exportAnalytics;
+    window.filterUsers = filterUsers;
+    window.toggleAdmin = toggleAdmin;
+    window.deactivateUser = deactivateUser;
+    window.viewUserDetails = viewUserDetails;
+    window.exportUserData = exportUserData;
+    window.saveSystemSettings = saveSystemSettings;
+    window.clearCache = clearCache;
+</script>
+{% endblock %}

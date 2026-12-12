@@ -1,0 +1,1177 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | {{ app_name }}{% endblock %}
+
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block styles %}
+<style>
+    /* ======================= */
+    /* DASHBOARD LAYOUT */
+    /* ======================= */
+    .dashboard {
+        padding: var(--space-8) 0;
+        background: var(--gray-50);
+        min-height: calc(100vh - 140px);
+    }
+
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 var(--space-6);
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: var(--space-8);
+    }
+
+    /* ======================= */
+    /* SIDEBAR */
+    /* ======================= */
+    .dashboard-sidebar {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        box-shadow: var(--shadow-md);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    .user-welcome {
+        text-align: center;
+        padding-bottom: var(--space-6);
+        border-bottom: 1px solid var(--gray-200);
+        margin-bottom: var(--space-6);
+    }
+
+    .user-avatar-large {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--radius-full);
+        object-fit: cover;
+        border: 3px solid var(--gray-200);
+        margin: 0 auto var(--space-4);
+    }
+
+    .user-welcome h2 {
+        font-size: var(--font-size-lg);
+        color: var(--gray-900);
+        margin-bottom: var(--space-2);
+    }
+
+    .user-email {
+        color: var(--gray-600);
+        font-size: var(--font-size-sm);
+    }
+
+    .subscription-status {
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        margin-bottom: var(--space-6);
+        text-align: center;
+    }
+
+    .subscription-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        margin-bottom: var(--space-3);
+    }
+
+    .subscription-badge.free {
+        background: var(--gray-200);
+        color: var(--gray-700);
+    }
+
+    .subscription-badge.pro {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+    }
+
+    .subscription-badge.premium {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        color: var(--gray-900);
+    }
+
+    .usage-stats {
+        font-size: var(--font-size-sm);
+        color: var(--gray-600);
+    }
+
+    .usage-progress {
+        width: 100%;
+        height: 6px;
+        background: var(--gray-200);
+        border-radius: var(--radius-full);
+        margin: var(--space-2) 0;
+        overflow: hidden;
+    }
+
+    .usage-progress-bar {
+        height: 100%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: var(--radius-full);
+        transition: width 0.3s ease;
+    }
+
+    .sidebar-nav {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .sidebar-nav-item {
+        margin-bottom: var(--space-2);
+    }
+
+    .sidebar-nav-link {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-lg);
+        color: var(--gray-700);
+        transition: all var(--transition-fast);
+        text-decoration: none;
+    }
+
+    .sidebar-nav-link:hover,
+    .sidebar-nav-link.active {
+        background: var(--primary-color);
+        color: var(--white);
+    }
+
+    .sidebar-nav-link.active {
+        font-weight: 600;
+    }
+
+    /* ======================= */
+    /* MAIN DASHBOARD CONTENT */
+    /* ======================= */
+    .dashboard-main {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+
+    .dashboard-header {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        box-shadow: var(--shadow-md);
+    }
+
+    .dashboard-title {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: var(--space-2);
+    }
+
+    .dashboard-subtitle {
+        color: var(--gray-600);
+        margin-bottom: var(--space-6);
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-4);
+    }
+
+    .quick-action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        background: var(--gray-50);
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        transition: all var(--transition-fast);
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .quick-action-btn:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .quick-action-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: var(--font-size-lg);
+    }
+
+    .quick-action-text {
+        font-weight: 600;
+        color: var(--gray-800);
+        text-align: center;
+    }
+
+    /* ======================= */
+    /* STATS CARDS */
+    /* ======================= */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-6);
+    }
+
+    .stat-card {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        box-shadow: var(--shadow-md);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .stat-card.success {
+        border-left-color: var(--secondary-color);
+    }
+
+    .stat-card.warning {
+        border-left-color: var(--warning-color);
+    }
+
+    .stat-card.info {
+        border-left-color: var(--info-color);
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        line-height: 1;
+        margin-bottom: var(--space-2);
+    }
+
+    .stat-label {
+        font-size: var(--font-size-sm);
+        color: var(--gray-600);
+        font-weight: 500;
+    }
+
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-size: var(--font-size-sm);
+        margin-top: var(--space-2);
+    }
+
+    .stat-trend.positive {
+        color: var(--secondary-color);
+    }
+
+    .stat-trend.negative {
+        color: var(--error-color);
+    }
+
+    /* ======================= */
+    /* EMAIL SUMMARIES SECTION */
+    /* ======================= */
+    .email-summaries-section {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        box-shadow: var(--shadow-md);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+        margin-bottom: var(--space-6);
+    }
+
+    .section-title {
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .section-actions {
+        display: flex;
+        gap: var(--space-3);
+    }
+
+    .emails-controls {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+        margin-bottom: var(--space-6);
+        padding: var(--space-4);
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+    }
+
+    .emails-filter {
+        display: flex;
+        gap: var(--space-3);
+    }
+
+    .filter-btn {
+        padding: var(--space-2) var(--space-4);
+        border: 1px solid var(--gray-300);
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+    }
+
+    .filter-btn.active {
+        background: var(--primary-color);
+        color: var(--white);
+        border-color: var(--primary-color);
+    }
+
+    .emails-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .email-item {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        transition: all var(--transition-fast);
+        cursor: pointer;
+    }
+
+    .email-item:hover {
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-md);
+    }
+
+    .email-item.expanded {
+        border-color: var(--primary-color);
+        background: var(--gray-50);
+    }
+
+    .email-header {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+        margin-bottom: var(--space-3);
+    }
+
+    .email-sender {
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .email-date {
+        color: var(--gray-500);
+        font-size: var(--font-size-sm);
+    }
+
+    .email-subject {
+        font-weight: 500;
+        color: var(--gray-800);
+        margin-bottom: var(--space-2);
+    }
+
+    .email-preview {
+        color: var(--gray-600);
+        font-size: var(--font-size-sm);
+        line-height: 1.4;
+        margin-bottom: var(--space-3);
+    }
+
+    .email-actions {
+        display: flex;
+        gap: var(--space-3);
+        opacity: 0;
+        transition: opacity var(--transition-fast);
+    }
+
+    .email-item:hover .email-actions {
+        opacity: 1;
+    }
+
+    .ai-summary {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        margin-top: var(--space-4);
+        display: none;
+    }
+
+    .email-item.expanded .ai-summary {
+        display: block;
+    }
+
+    .summary-header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+        font-weight: 600;
+    }
+
+    .summary-content {
+        line-height: 1.6;
+        opacity: 0.9;
+    }
+
+    .action-items {
+        margin-top: var(--space-4);
+        padding-top: var(--space-4);
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .action-items-header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-bottom: var(--space-2);
+        font-weight: 600;
+        font-size: var(--font-size-sm);
+    }
+
+    .action-items-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .action-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-1) 0;
+        font-size: var(--font-size-sm);
+        opacity: 0.9;
+    }
+
+    .feedback-buttons {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-top: var(--space-4);
+        padding-top: var(--space-4);
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .feedback-btn {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        border-radius: var(--radius-lg);
+        color: var(--white);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        font-size: var(--font-size-sm);
+    }
+
+    .feedback-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ======================= */
+    /* AI LEARNING INSIGHTS */
+    /* ======================= */
+    .ai-insights {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        box-shadow: var(--shadow-md);
+    }
+
+    .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-6);
+        margin-top: var(--space-6);
+    }
+
+    .insight-card {
+        text-align: center;
+        padding: var(--space-4);
+    }
+
+    .insight-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gray-100);
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto var(--space-4);
+        color: var(--primary-color);
+        font-size: var(--font-size-xl);
+    }
+
+    .insight-value {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: var(--space-2);
+    }
+
+    .insight-label {
+        color: var(--gray-600);
+        font-size: var(--font-size-sm);
+    }
+
+    /* ======================= */
+    /* UPGRADE BANNER */
+    /* ======================= */
+    .upgrade-banner {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        text-align: center;
+        margin-top: var(--space-8);
+    }
+
+    .upgrade-content {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .upgrade-title {
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        margin-bottom: var(--space-3);
+    }
+
+    .upgrade-description {
+        opacity: 0.9;
+        margin-bottom: var(--space-6);
+    }
+
+    /* ======================= */
+    /* RESPONSIVE DESIGN */
+    /* ======================= */
+    @media (max-width: 1024px) {
+        .dashboard-container {
+            grid-template-columns: 1fr;
+            gap: var(--space-6);
+        }
+
+        .dashboard-sidebar {
+            position: static;
+            order: 2;
+        }
+
+        .quick-actions {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 0 var(--space-4);
+        }
+
+        .section-header {
+            flex-direction: column;
+            gap: var(--space-4);
+            align-items: flex-start;
+        }
+
+        .emails-controls {
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        .emails-filter {
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .insights-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .insights-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="user-welcome">
+                <img src="{{ user.avatar_url or url_for('static', filename='images/default-avatar.png') }}" 
+                     alt="{{ user.name }}" class="user-avatar-large">
+                <h2>Welcome back, {{ user.name }}!</h2>
+                <div class="user-email">{{ user.email }}</div>
+            </div>
+
+            <div class="subscription-status">
+                {% if subscription %}
+                <div class="subscription-badge {{ subscription.tier.value }}">
+                    <i class="fas fa-crown"></i>
+                    {{ subscription.tier.value|title }} Plan
+                </div>
+                {% else %}
+                <div class="subscription-badge free">
+                    <i class="fas fa-user"></i>
+                    Free Plan
+                </div>
+                {% endif %}
+                
+                <div class="usage-stats">
+                    <div>Email Summaries</div>
+                    <div class="usage-progress">
+                        <div class="usage-progress-bar" style="width: {{ (user.usage_stats.get('summaries_used', 0) / 50 * 100)|round }}%"></div>
+                    </div>
+                    <div>{{ user.usage_stats.get('summaries_used', 0) }} / 50 used</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a href="#emails" class="sidebar-nav-link active" onclick="switchSection('emails')">
+                        <i class="fas fa-envelope"></i>
+                        Email Summaries
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="#insights" class="sidebar-nav-link" onclick="switchSection('insights')">
+                        <i class="fas fa-chart-line"></i>
+                        AI Insights
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="#learning" class="sidebar-nav-link" onclick="switchSection('learning')">
+                        <i class="fas fa-brain"></i>
+                        Learning Progress
+                    </a>
+                </li>
+                {% if enable_subscriptions %}
+                <li class="sidebar-nav-item">
+                    <a href="#billing" class="sidebar-nav-link" onclick="switchSection('billing')">
+                        <i class="fas fa-credit-card"></i>
+                        Billing & Plan
+                    </a>
+                </li>
+                {% endif %}
+                <li class="sidebar-nav-item">
+                    <a href="#" class="sidebar-nav-link" onclick="showPreferencesModal()">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </a>
+                </li>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Dashboard Header -->
+            <header class="dashboard-header">
+                <h1 class="dashboard-title">Email Intelligence Dashboard</h1>
+                <p class="dashboard-subtitle">
+                    AI-powered insights and summaries from your emails. The more you use it, the smarter it gets.
+                </p>
+                
+                <div class="quick-actions">
+                    <div class="quick-action-btn" onclick="aiManager.handleBatchSummarize()">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="quick-action-text">Summarize Selected</div>
+                    </div>
+                    
+                    <div class="quick-action-btn" onclick="refreshEmails()">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-sync-alt"></i>
+                        </div>
+                        <div class="quick-action-text">Refresh Emails</div>
+                    </div>
+                    
+                    <div class="quick-action-btn" onclick="showPreferencesModal()">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-user-cog"></i>
+                        </div>
+                        <div class="quick-action-text">AI Preferences</div>
+                    </div>
+                    
+                    {% if enable_subscriptions and subscription.tier.value == 'free' %}
+                    <a href="{{ url_for('pricing') }}" class="quick-action-btn">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <!-- In dashboard.html or other pages -->
+<a href="{{ url_for('upgrade_page') }}" 
+class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all">
+ <i class="fas fa-crown mr-2"></i>
+ Upgrade Plan
+</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{ user.usage_stats.get('emails_processed', 0) }}</div>
+                    <div class="stat-label">Emails Processed</div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12% this week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card success">
+                    <div class="stat-value">{{ user.usage_stats.get('summaries_generated', 0) }}</div>
+                    <div class="stat-label">AI Summaries Generated</div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8% this week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card warning">
+                    <div class="stat-value">{{ user.usage_stats.get('learning_entities_created', 0) }}</div>
+                    <div class="stat-label">Learning Entities</div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>15% this week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card info">
+                    <div class="stat-value">{{ "%.1f"|format(user.usage_stats.get('time_saved_hours', 0)) }}</div>
+                    <div class="stat-label">Hours Saved</div>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>5.2h this week</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Summaries Section -->
+            <section id="emails-section" class="email-summaries-section">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Emails</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-sm btn-outline" onclick="selectAllEmails()">
+                            <i class="fas fa-check-square"></i>
+                            Select All
+                        </button>
+                        <button class="btn btn-sm btn-primary" onclick="aiManager.handleBatchSummarize()">
+                            <i class="fas fa-robot"></i>
+                            Summarize Selected
+                        </button>
+                    </div>
+                </div>
+
+                <div class="emails-controls">
+                    <div class="emails-filter">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="unread">Unread</button>
+                        <button class="filter-btn" data-filter="important">Important</button>
+                        <button class="filter-btn" data-filter="summarized">Summarized</button>
+                    </div>
+                    <div class="emails-search">
+                        <input type="text" placeholder="Search emails..." class="form-input" style="width: 200px;" onkeyup="filterEmails(this.value)">
+                    </div>
+                </div>
+
+                <div class="emails-list" id="emailsList">
+                    <!-- Email items will be loaded here dynamically -->
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading your emails...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Learning Insights -->
+            <section id="insights-section" class="ai-insights" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">AI Learning Insights</h2>
+                    <p class="section-subtitle">How your AI assistant is learning from your email patterns</p>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="insight-value">12</div>
+                        <div class="insight-label">Active Projects</div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="insight-value">47</div>
+                        <div class="insight-label">Key Contacts</div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="insight-value">89%</div>
+                        <div class="insight-label">Accuracy Rate</div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="insight-value">4.8</div>
+                        <div class="insight-label">User Rating</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upgrade Banner for Free Users -->
+            {% if enable_subscriptions and subscription.tier.value == 'free' %}
+            <div class="upgrade-banner">
+                <div class="upgrade-content">
+                    <h3 class="upgrade-title">Unlock the Full Power of AI Summarization</h3>
+                    <p class="upgrade-description">
+                        Upgrade to Pro for unlimited summaries, action item extraction, priority detection, 
+                        and advanced AI learning capabilities.
+                    </p>
+                    <a href="{{ url_for('pricing') }}" class="btn btn-primary btn-lg" style="background: var(--white); color: var(--primary-color);">
+                        <i class="fas fa-crown"></i>
+                        Upgrade to Pro - $9.99/month
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Dashboard State Management
+    let currentSection = 'emails';
+    let selectedEmails = new Set();
+    let allEmails = [];
+
+    // Initialize Dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+        loadEmails();
+        setupEventListeners();
+        updateSubscriptionUI();
+    });
+
+    // Section Navigation
+    function switchSection(section) {
+        // Hide all sections
+        document.querySelectorAll('[id$="-section"]').forEach(sec => {
+            sec.style.display = 'none';
+        });
+        
+        // Show selected section
+        document.getElementById(section + '-section').style.display = 'block';
+        
+        // Update active nav link
+        document.querySelectorAll('.sidebar-nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        currentSection = section;
+    }
+
+    // Email Management
+    async function loadEmails() {
+        try {
+            showLoading();
+            const response = await Utils.makeAPIRequest('/api/emails');
+            allEmails = response.emails || [];
+            renderEmails(allEmails);
+        } catch (error) {
+            console.error('Failed to load emails:', error);
+            Utils.showToast('Failed to load emails', 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    function renderEmails(emails) {
+        const emailsList = document.getElementById('emailsList');
+        
+        if (emails.length === 0) {
+            emailsList.innerHTML = `
+                <div class="no-emails" style="text-align: center; padding: var(--space-8); color: var(--gray-500);">
+                    <i class="fas fa-envelope-open" style="font-size: 3rem; margin-bottom: var(--space-4);"></i>
+                    <h3>No emails found</h3>
+                    <p>Your recent emails will appear here once processed.</p>
+                </div>
+            `;
+            return;
+        }
+
+        emailsList.innerHTML = emails.map(email => `
+            <div class="email-item" data-email-id="${email.id}" onclick="toggleEmailExpansion('${email.id}')">
+                <div class="email-header">
+                    <div class="email-sender">${Utils.sanitizeHTML(email.sender)}</div>
+                    <div class="email-date">${Utils.formatDate(email.received_at)}</div>
+                </div>
+                <div class="email-subject">${Utils.sanitizeHTML(email.subject)}</div>
+                <div class="email-preview">${Utils.sanitizeHTML(email.snippet.substring(0, 150))}...</div>
+                
+                <div class="email-actions">
+                    <input type="checkbox" class="email-checkbox" data-email-id="${email.id}" 
+                           onchange="toggleEmailSelection('${email.id}')" 
+                           style="margin-right: auto;">
+                    
+                    <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); summarizeSingleEmail('${email.id}')">
+                        <i class="fas fa-robot"></i>
+                        Summarize
+                    </button>
+                    
+                    <button class="btn btn-sm btn-outline" onclick="event.stopPropagation(); markAsImportant('${email.id}')">
+                        <i class="fas fa-flag"></i>
+                    </button>
+                </div>
+
+                ${email.ai_summary ? `
+                <div class="ai-summary">
+                    <div class="summary-header">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Summary</span>
+                        <div class="summary-actions">
+                            <button class="btn btn-sm" onclick="event.stopPropagation(); aiManager.regenerateSummary('${email.id}')">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="summary-content">${Utils.sanitizeHTML(email.ai_summary)}</div>
+                    
+                    ${email.action_items && email.action_items.length > 0 ? `
+                    <div class="action-items">
+                        <div class="action-items-header">
+                            <i class="fas fa-bolt"></i>
+                            <span>Action Items</span>
+                        </div>
+                        <ul class="action-items-list">
+                            ${email.action_items.map(item => `
+                                <li class="action-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>${Utils.sanitizeHTML(item)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="feedback-buttons">
+                        <span>Was this helpful?</span>
+                        <button class="feedback-btn" data-feedback="helpful" data-summary-id="${email.id}">
+                            <i class="fas fa-thumbs-up"></i> Yes
+                        </button>
+                        <button class="feedback-btn" data-feedback="not-helpful" data-summary-id="${email.id}">
+                            <i class="fas fa-thumbs-down"></i> No
+                        </button>
+                    </div>
+                </div>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    function toggleEmailExpansion(emailId) {
+        const emailItem = document.querySelector(`[data-email-id="${emailId}"]`);
+        emailItem.classList.toggle('expanded');
+    }
+
+    function toggleEmailSelection(emailId) {
+        if (selectedEmails.has(emailId)) {
+            selectedEmails.delete(emailId);
+        } else {
+            selectedEmails.add(emailId);
+        }
+        updateSelectionUI();
+    }
+
+    function selectAllEmails() {
+        const checkboxes = document.querySelectorAll('.email-checkbox');
+        const allSelected = checkboxes.length === selectedEmails.size;
+        
+        checkboxes.forEach(checkbox => {
+            const emailId = checkbox.dataset.emailId;
+            if (allSelected) {
+                selectedEmails.delete(emailId);
+                checkbox.checked = false;
+            } else {
+                selectedEmails.add(emailId);
+                checkbox.checked = true;
+            }
+        });
+        
+        updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+        const selectedCount = selectedEmails.size;
+        const selectAllBtn = document.querySelector('[onclick="selectAllEmails()"]');
+        
+        if (selectAllBtn) {
+            selectAllBtn.innerHTML = selectedCount === 0 ? 
+                '<i class="fas fa-check-square"></i> Select All' :
+                `<i class="fas fa-times"></i> Clear (${selectedCount})`;
+        }
+    }
+
+    async function summarizeSingleEmail(emailId) {
+        if (!authManager.requireAuth()) return;
+        
+        try {
+            const button = event.target;
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            const response = await Utils.makeAPIRequest('/api/summarize', {
+                method: 'POST',
+                body: JSON.stringify({ email_ids: [emailId] })
+            });
+            
+            if (response.summaries && response.summaries.length > 0) {
+                // Update the email item with the new summary
+                const emailItem = document.querySelector(`[data-email-id="${emailId}"]`);
+                if (emailItem) {
+                    emailItem.querySelector('.ai-summary')?.remove();
+                    
+                    const summaryHTML = `
+                        <div class="ai-summary">
+                            <div class="summary-header">
+                                <i class="fas fa-robot"></i>
+                                <span>AI Summary</span>
+                            </div>
+                            <div class="summary-content">${Utils.sanitizeHTML(response.summaries[0].ai_summary)}</div>
+                            <div class="feedback-buttons">
+                                <span>Was this helpful?</span>
+                                <button class="feedback-btn" onclick="event.stopPropagation(); aiManager.handleFeedback(event)" 
+                                        data-feedback="helpful" data-summary-id="${response.summaries[0].id}">
+                                    <i class="fas fa-thumbs-up"></i> Yes
+                                </button>
+                                <button class="feedback-btn" onclick="event.stopPropagation(); aiManager.handleFeedback(event)" 
+                                        data-feedback="not-helpful" data-summary-id="${response.summaries[0].id}">
+                                    <i class="fas fa-thumbs-down"></i> No
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    emailItem.insertAdjacentHTML('beforeend', summaryHTML);
+                    emailItem.classList.add('expanded');
+                }
+                
+                Utils.showToast('Email summarized successfully!', 'success');
+            }
+        } catch (error) {
+            console.error('Single email summarization failed:', error);
+        } finally {
+            button.disabled = false;
+            button.innerHTML = originalText;
+        }
+    }
+
+    function filterEmails(searchTerm) {
+        const filteredEmails = allEmails.filter(email => 
+            email.sender.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            email.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            email.snippet.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        renderEmails(filteredEmails);
+    }
+
+    function setupEventListeners() {
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // Implement filter logic here
+            });
+        });
+
+        // Feedback buttons delegation
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('feedback-btn')) {
+                e.stopPropagation();
+                aiManager.handleFeedback(e);
+            }
+        });
+    }
+
+    function updateSubscriptionUI() {
+        const usagePercent = {{ (user.usage_stats.get('summaries_used', 0) / 50 * 100)|round }};
+        const progressBar = document.querySelector('.usage-progress-bar');
+        
+        if (progressBar) {
+            progressBar.style.width = Math.min(usagePercent, 100) + '%';
+        }
+        
+        // Update upgrade banner visibility based on usage
+        if (usagePercent > 80 && {{ subscription.tier.value if subscription else 'free' }} == 'free') {
+            document.querySelector('.upgrade-banner').style.display = 'block';
+        }
+    }
+
+    function refreshEmails() {
+        loadEmails();
+        Utils.showToast('Refreshing emails...', 'info');
+    }
+
+    function markAsImportant(emailId) {
+        // Implement mark as important functionality
+        Utils.showToast('Email marked as important', 'success');
+    }
+
+    // Make functions available globally
+    window.switchSection = switchSection;
+    window.loadEmails = loadEmails;
+    window.toggleEmailExpansion = toggleEmailExpansion;
+    window.toggleEmailSelection = toggleEmailSelection;
+    window.selectAllEmails = selectAllEmails;
+    window.summarizeSingleEmail = summarizeSingleEmail;
+    window.filterEmails = filterEmails;
+    window.refreshEmails = refreshEmails;
+    window.markAsImportant = markAsImportant;
+</script>
+{% endblock %}

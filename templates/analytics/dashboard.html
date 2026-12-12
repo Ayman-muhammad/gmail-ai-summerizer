@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard • AI Summarizer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly for advanced charts -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animations -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .stats-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .metric-positive {
+            border-left-color: #10b981;
+        }
+        .metric-negative {
+            border-left-color: #ef4444;
+        }
+        .metric-neutral {
+            border-left-color: #6b7280;
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-ring {
+            transition: stroke-dashoffset 0.3s ease;
+        }
+        .tab-active {
+            border-bottom: 3px solid #8b5cf6;
+            color: #8b5cf6;
+            font-weight: 600;
+        }
+        .cohort-grid {
+            display: grid;
+            gap: 1px;
+            background: #e5e7eb;
+        }
+        .cohort-cell {
+            background: white;
+            padding: 0.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        .dark .cohort-cell {
+            background: #374151;
+            color: white;
+        }
+        .retention-high { background: #dcfce7; color: #166534; }
+        .retention-medium { background: #fef3c7; color: #92400e; }
+        .retention-low { background: #fee2e2; color: #991b1b; }
+        .dark .retention-high { background: #065f46; color: #d1fae5; }
+        .dark .retention-medium { background: #92400e; color: #fef3c7; }
+        .dark .retention-low { background: #991b1b; color: #fee2e2; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/admin/controls" class="flex-shrink-0 flex items-center group">
+                        <i class="fas fa-arrow-left text-gray-400 group-hover:text-purple-600 mr-3 transition-colors"></i>
+                        <i class="fas fa-brain text-purple-600 text-xl mr-3"></i>
+                        <span class="text-lg font-semibold text-gray-900 dark:text-white">AI Summarizer</span>
+                        <span class="ml-3 px-2 py-1 text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full">Analytics</span>
+                    </a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Time Period Selector -->
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Period:</span>
+                        <select id="timePeriod" class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                            <option value="7">7 Days</option>
+                            <option value="30" selected>30 Days</option>
+                            <option value="90">90 Days</option>
+                            <option value="365">1 Year</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Refresh Button -->
+                    <button id="refreshData" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <!-- User Menu -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-medium text-gray-900 dark:text-white">{{ current_user.email }}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
+                        </div>
+                        <div class="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold">
+                            {{ current_user.email[:1]|upper }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8 fade-in">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                        Analytics Dashboard
+                    </h1>
+                    <p class="mt-2 text-lg text-gray-600 dark:text-gray-400">
+                        Comprehensive business intelligence and user analytics
+                    </p>
+                </div>
+                <div class="mt-4 lg:mt-0 flex items-center space-x-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        <i class="fas fa-circle mr-1 text-xs animate-pulse"></i>
+                        Live Data
+                    </span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                        Last updated: <span id="lastUpdated">Loading...</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="border-b border-gray-200 dark:border-gray-700 mb-8">
+            <nav class="-mb-px flex space-x-8">
+                <button class="tab-active py-4 px-1 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors" data-tab="overview">
+                    <i class="fas fa-chart-pie mr-2"></i>
+                    Overview
+                </button>
+                <button class="py-4 px-1 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors" data-tab="revenue">
+                    <i class="fas fa-dollar-sign mr-2"></i>
+                    Revenue
+                </button>
+                <button class="py-4 px-1 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors" data-tab="users">
+                    <i class="fas fa-users mr-2"></i>
+                    Users
+                </button>
+                <button class="py-4 px-1 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors" data-tab="product">
+                    <i class="fas fa-cube mr-2"></i>
+                    Product
+                </button>
+                <button class="py-4 px-1 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors" data-tab="insights">
+                    <i class="fas fa-lightbulb mr-2"></i>
+                    Insights
+                </button>
+            </nav>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overviewTab" class="tab-content">
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+                <!-- Total Users -->
+                <div class="stats-card metric-positive bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="totalUsers">0</p>
+                            <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+                                <i class="fas fa-arrow-up mr-1"></i>
+                                <span id="userGrowth">0%</span> growth
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-users text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Subscriptions -->
+                <div class="stats-card metric-positive bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Subscriptions</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="activeSubscriptions">0</p>
+                            <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+                                <i class="fas fa-crown mr-1"></i>
+                                <span id="conversionRate">0%</span> conversion
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-teal-500 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-crown text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Revenue -->
+                <div class="stats-card metric-positive bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Monthly Revenue</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="monthlyRevenue">$0</p>
+                            <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+                                <i class="fas fa-chart-line mr-1"></i>
+                                <span id="revenueGrowth">0%</span> growth
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-dollar-sign text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summaries Processed -->
+                <div class="stats-card metric-positive bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Summaries Processed</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="summariesProcessed">0</p>
+                            <p class="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                                <i class="fas fa-robot mr-1"></i>
+                                AI Activity
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-robot text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Users -->
+                <div class="stats-card metric-neutral bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="400">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Users (30d)</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="activeUsers">0</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                <i class="fas fa-user-check mr-1"></i>
+                                Engagement
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 bg-gradient-to-br from-gray-500 to-gray-700 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-user-check text-white text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-8">
+                <!-- Revenue Trend -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Revenue Trend</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-500 dark:text-gray-400">Monthly</span>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- User Growth -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">User Growth</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-500 dark:text-gray-400">Daily</span>
+                        </div>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="userGrowthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Insights -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- User Segments -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">User Segments</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Power Users</span>
+                            <span class="font-semibold text-gray-900 dark:text-white" id="powerUsers">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Active Free Users</span>
+                            <span class="font-semibold text-gray-900 dark:text-white" id="activeFreeUsers">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Dormant Paid</span>
+                            <span class="font-semibold text-gray-900 dark:text-white" id="dormantPaid">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Inactive Free</span>
+                            <span class="font-semibold text-gray-900 dark:text-white" id="inactiveFree">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="100">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">System Health</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Database</span>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                <i class="fas fa-check mr-1"></i>
+                                Healthy
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Cache</span>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                <i class="fas fa-check mr-1"></i>
+                                Active
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">AI Services</span>
+                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                <i class="fas fa-check mr-1"></i>
+                                Operational
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Uptime</span>
+                            <span class="font-semibold text-gray-900 dark:text-white">99.9%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6" data-aos="fade-up" data-aos-delay="200">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                            <i class="fas fa-user-plus text-green-500 mr-2"></i>
+                            <span>5 new users signed up</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                            <i class="fas fa-crown text-purple-500 mr-2"></i>
+                            <span>2 upgrades to Pro plan</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                            <i class="fas fa-robot text-blue-500 mr-2"></i>
+                            <span>1,247 summaries processed</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                            <i class="fas fa-sync-alt text-orange-500 mr-2"></i>
+                            <span>System backup completed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Tab -->
+        <div id="revenueTab" class="tab-content hidden">
+            <!-- Revenue Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Revenue</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="totalRevenue">$0</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Customer LTV</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="customerLTV">$0</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">ARPU</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="arpu">$0</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Churn Rate</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="churnRate">0%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Revenue by Tier</h3>
+                    <div class="h-80">
+                        <canvas id="revenueByTierChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Revenue Forecast</h3>
+                    <div class="h-80">
+                        <div id="revenueForecastChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="usersTab" class="tab-content hidden">
+            <!-- User Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">New Users (30d)</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="newUsers30d">0</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Activation Rate</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="activationRate">0%</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Retention (30d)</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="retention30d">0%</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Engagement Score</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="engagementScore">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Charts -->
+            <div class="grid grid-cols-1 gap-8 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">User Activity Levels</h3>
+                    <div class="h-80">
+                        <canvas id="userActivityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Tab -->
+        <div id="productTab" class="tab-content hidden">
+            <!-- Product Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Avg Summary Length</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="avgSummaryLength">0</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Peak Usage Hour</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="peakUsageHour">0</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Feature Usage</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="featureUsage">0%</p>
+                    </div>
+                </div>
+                <div class="stats-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">AI Accuracy</p>
+                        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2" id="aiAccuracy">0%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Charts -->
+            <div class="grid grid-cols-1 gap-8 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Daily Summaries Processed</h3>
+                    <div class="h-80">
+                        <canvas id="summariesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Tab -->
+        <div id="insightsTab" class="tab-content hidden">
+            <!-- Advanced Insights -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Cohort Analysis -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cohort Analysis</h3>
+                    <div class="overflow-x-auto">
+                        <div id="cohortTable" class="cohort-grid min-w-max">
+                            <!-- Cohort data will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Churn Risk -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Churn Risk Analysis</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Current Churn Rate</span>
+                                <span class="text-sm font-semibold text-gray-900 dark:text-white" id="currentChurnRate">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div class="bg-red-500 h-2 rounded-full" id="churnRateBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">High Risk Users</span>
+                                <span class="text-sm font-semibold text-gray-900 dark:text-white" id="highRiskUsers">0</span>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                            <p class="text-sm text-yellow-800 dark:text-yellow-200">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                <span id="churnInsight">Monitor user engagement to reduce churn risk</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">AI-Generated Insights</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                        <i class="fas fa-chart-line text-blue-500 text-xl mb-3"></i>
+                        <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Growth Opportunity</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400" id="growthInsight">
+                            Analyzing user data...
+                        </p>
+                    </div>
+                    <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                        <i class="fas fa-users text-green-500 text-xl mb-3"></i>
+                        <h4 class="font-semibold text-gray-900 dark:text-white mb-2">User Behavior</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400" id="behaviorInsight">
+                            Analyzing engagement patterns...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-2xl">
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-sync-alt fa-spin text-purple-600 text-2xl"></i>
+                <span class="text-lg font-semibold text-gray-900 dark:text-white">Loading Analytics Data...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const icon = themeToggle.querySelector('i');
+            if (html.classList.contains('dark')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Tab Switching
+        const tabs = document.querySelectorAll('[data-tab]');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('tab-active'));
+                // Hide all tab contents
+                tabContents.forEach(tc => tc.classList.add('hidden'));
+                
+                // Activate clicked tab
+                tab.classList.add('tab-active');
+                const tabName = tab.getAttribute('data-tab');
+                document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+            });
+        });
+
+        // Time Period Selector
+        const timePeriod = document.getElementById('timePeriod');
+        timePeriod.addEventListener('change', loadAnalyticsData);
+
+        // Refresh Button
+        const refreshButton = document.getElementById('refreshData');
+        refreshButton.addEventListener('click', loadAnalyticsData);
+
+        // Loading State
+        const loadingSpinner = document.getElementById('loadingSpinner');
+
+        // Chart Instances
+        let revenueChart, userGrowthChart, revenueByTierChart, userActivityChart, summariesChart;
+
+        // Load Analytics Data
+        async function loadAnalyticsData() {
+            showLoading();
+            
+            const days = timePeriod.value;
+            
+            try {
+                // Load all analytics data in parallel
+                const [overview, revenue, users, product, insights] = await Promise.all([
+                    fetch(`/analytics/api/business-overview?days=${days}`).then(r => r.json()),
+                    fetch(`/analytics/api/revenue-analytics?days=${days}`).then(r => r.json()),
+                    fetch(`/analytics/api/user-analytics?days=${days}`).then(r => r.json()),
+                    fetch(`/analytics/api/product-analytics?days=${days}`).then(r => r.json()),
+                    fetch(`/analytics/api/advanced-insights`).then(r => r.json())
+                ]);
+
+                if (overview.success) updateOverview(overview.data);
+                if (revenue.success) updateRevenue(revenue.data);
+                if (users.success) updateUsers(users.data);
+                if (product.success) updateProduct(product.data);
+                if (insights.success) updateInsights(insights.data);
+                
+                updateLastUpdated();
+                
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                showNotification('Failed to load analytics data', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function updateOverview(data) {
+            // Update key metrics
+            if (data.metrics) {
+                document.getElementById('totalUsers').textContent = data.metrics.total_users?.value || 0;
+                document.getElementById('userGrowth').textContent = `${data.metrics.total_users?.change || 0}%`;
+                document.getElementById('activeSubscriptions').textContent = data.metrics.active_subscriptions?.value || 0;
+                document.getElementById('conversionRate').textContent = '15%'; // This would come from data
+                document.getElementById('monthlyRevenue').textContent = `$${data.metrics.monthly_revenue?.value || 0}`;
+                document.getElementById('revenueGrowth').textContent = `${data.metrics.monthly_revenue?.change || 0}%`;
+                document.getElementById('summariesProcessed').textContent = data.metrics.summaries_processed?.value || 0;
+                document.getElementById('activeUsers').textContent = data.metrics.active_users?.value || 0;
+            }
+
+            // Update user segments
+            if (data.user_segments) {
+                document.getElementById('powerUsers').textContent = data.user_segments.power_users || 0;
+                document.getElementById('activeFreeUsers').textContent = data.user_segments.active_free_users || 0;
+                document.getElementById('dormantPaid').textContent = data.user_segments.dormant_paid || 0;
+                document.getElementById('inactiveFree').textContent = data.user_segments.inactive_free || 0;
+            }
+
+            // Update charts
+            updateCharts(data);
+        }
+
+        function updateRevenue(data) {
+            document.getElementById('totalRevenue').textContent = `$${data.total_revenue || 0}`;
+            document.getElementById('customerLTV').textContent = `$${data.clv?.clv || 0}`;
+            document.getElementById('arpu').textContent = `$${data.clv?.arpu || 0}`;
+            document.getElementById('churnRate').textContent = `${data.churn_rate || 0}%`;
+            
+            // Update revenue charts
+            updateRevenueCharts(data);
+        }
+
+        function updateUsers(data) {
+            document.getElementById('newUsers30d').textContent = data.new_users_30d || 0;
+            document.getElementById('activationRate').textContent = `${data.activation_rate || 0}%`;
+            document.getElementById('retention30d').textContent = `${data.retention_30d || 0}%`;
+            document.getElementById('engagementScore').textContent = data.engagement_score || 0;
+            
+            updateUserCharts(data);
+        }
+
+        function updateProduct(data) {
+            document.getElementById('avgSummaryLength').textContent = data.avg_summary_length || 0;
+            document.getElementById('peakUsageHour').textContent = data.peak_usage_hour || 'N/A';
+            document.getElementById('featureUsage').textContent = `${data.feature_usage || 0}%`;
+            document.getElementById('aiAccuracy').textContent = `${data.ai_accuracy || 0}%`;
+            
+            updateProductCharts(data);
+        }
+
+        function updateInsights(data) {
+            document.getElementById('currentChurnRate').textContent = `${data.churn_risk?.current_churn_rate || 0}%`;
+            document.getElementById('churnRateBar').style.width = `${data.churn_risk?.current_churn_rate || 0}%`;
+            document.getElementById('highRiskUsers').textContent = data.churn_risk?.high_risk_users || 0;
+            document.getElementById('churnInsight').textContent = data.churn_insight || 'Monitor user engagement to reduce churn risk';
+            
+            document.getElementById('growthInsight').textContent = data.growth_insight || 'Focus on user retention to drive sustainable growth';
+            document.getElementById('behaviorInsight').textContent = data.behavior_insight || 'Users are most active during business hours';
+            
+            updateCohortTable(data.cohort_analysis);
+        }
+
+        function updateCharts(data) {
+            // Revenue Trend Chart
+            if (revenueChart) revenueChart.destroy();
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Monthly Revenue',
+                        data: [1200, 1900, 1500, 2200, 2800, 3500],
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // User Growth Chart
+            if (userGrowthChart) userGrowthChart.destroy();
+            const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+            userGrowthChart = new Chart(userGrowthCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'New Users',
+                        data: [45, 52, 38, 61],
+                        backgroundColor: '#10b981',
+                        borderColor: '#059669',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRevenueCharts(data) {
+            // Revenue by Tier Chart
+            if (revenueByTierChart) revenueByTierChart.destroy();
+            const revenueByTierCtx = document.getElementById('revenueByTierChart').getContext('2d');
+            revenueByTierChart = new Chart(revenueByTierCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Free', 'Professional', 'Business', 'Enterprise'],
+                    datasets: [{
+                        data: [0, 65, 25, 10],
+                        backgroundColor: [
+                            '#6b7280',
+                            '#3b82f6', 
+                            '#8b5cf6',
+                            '#10b981'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateUserCharts(data) {
+            // User Activity Chart
+            if (userActivityChart) userActivityChart.destroy();
+            const userActivityCtx = document.getElementById('userActivityChart').getContext('2d');
+            userActivityChart = new Chart(userActivityCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Daily', 'Weekly', 'Monthly', 'Inactive'],
+                    datasets: [{
+                        data: [25, 35, 20, 20],
+                        backgroundColor: [
+                            '#10b981',
+                            '#3b82f6',
+                            '#f59e0b',
+                            '#6b7280'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateProductCharts(data) {
+            // Summaries Chart
+            if (summariesChart) summariesChart.destroy();
+            const summariesCtx = document.getElementById('summariesChart').getContext('2d');
+            summariesChart = new Chart(summariesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Summaries Processed',
+                        data: [320, 450, 380, 520, 610, 280, 190],
+                        borderColor: '#ec4899',
+                        backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCohortTable(cohortData) {
+            const cohortTable = document.getElementById('cohortTable');
+            if (!cohortData || !cohortData.cohorts) {
+                cohortTable.innerHTML = '<div class="cohort-cell">No cohort data available</div>';
+                return;
+            }
+
+            let html = `
+                <div class="cohort-cell font-semibold">Cohort</div>
+                <div class="cohort-cell font-semibold">Size</div>
+                <div class="cohort-cell font-semibold">Month 1</div>
+                <div class="cohort-cell font-semibold">Month 3</div>
+                <div class="cohort-cell font-semibold">Month 6</div>
+            `;
+
+            cohortData.cohorts.forEach(cohort => {
+                const retention = cohort.retention_rates || {};
+                html += `
+                    <div class="cohort-cell">${cohort.cohort_month}</div>
+                    <div class="cohort-cell">${cohort.cohort_size}</div>
+                    <div class="cohort-cell retention-${getRetentionClass(retention.month_1)}">${retention.month_1 || 0}%</div>
+                    <div class="cohort-cell retention-${getRetentionClass(retention.month_3)}">${retention.month_3 || 0}%</div>
+                    <div class="cohort-cell retention-${getRetentionClass(retention.month_6)}">${retention.month_6 || 0}%</div>
+                `;
+            });
+
+            cohortTable.innerHTML = html;
+        }
+
+        function getRetentionClass(rate) {
+            if (rate >= 50) return 'high';
+            if (rate >= 20) return 'medium';
+            return 'low';
+        }
+
+        function updateLastUpdated() {
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+        }
+
+        function showLoading() {
+            loadingSpinner.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            loadingSpinner.classList.add('hidden');
+        }
+
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transform transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalyticsData();
+            
+            // Auto-refresh every 2 minutes
+            setInterval(loadAnalyticsData, 120000);
+        });
+    </script>
+</body>
+</html>

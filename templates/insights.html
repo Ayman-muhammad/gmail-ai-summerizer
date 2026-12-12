@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Email Insights • Gmail AI Summarizer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for beautiful graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .stat-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .progress-ring {
+            transition: stroke-dashoffset 0.3s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .theme-toggle {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/dashboard" class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-brain text-purple-600 text-2xl mr-3"></i>
+                        <span class="text-xl font-bold text-gray-900 dark:text-white">AI Summarizer</span>
+                    </a>
+                    <div class="hidden md:ml-6 md:flex md:space-x-8">
+                        <a href="/dashboard" class="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                            <i class="fas fa-inbox mr-2"></i>Emails
+                        </a>
+                        <a href="/insights" class="inline-flex items-center px-1 pt-1 border-b-2 border-purple-500 text-sm font-medium text-gray-900 dark:text-white">
+                            <i class="fas fa-chart-line mr-2"></i>Insights
+                        </a>
+                        <a href="/settings" class="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                            <i class="fas fa-cog mr-2"></i>Settings
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 theme-toggle">
+                        <i class="fas fa-moon text-gray-600 dark:text-yellow-400"></i>
+                    </button>
+                    
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button id="userMenu" class="flex items-center text-sm rounded-full focus:outline-none">
+                            <div class="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold">
+                                {{ user_initials }}
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="px-4 py-6 sm:px-0">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white fade-in">
+                        Your Email Insights
+                    </h1>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                        AI-powered analysis of your email habits and productivity patterns
+                    </p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        <i class="fas fa-sync-alt mr-1 animate-spin"></i>
+                        Live Updates
+                    </span>
+                    <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                        <i class="fas fa-download mr-2"></i>
+                        Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-4 sm:px-0 mb-8">
+            <!-- Productivity Score -->
+            <div class="stat-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Productivity Score</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+                            {{ insights.productivity_score|default(0)|int }}%
+                        </p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            {{ insights.recommendations[0] if insights.recommendations else "Keep going!" }}
+                        </p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="#e5e7eb" stroke-width="8" fill="none" class="dark:stroke-gray-600"></circle>
+                            <circle cx="50" cy="50" r="40" stroke="#10b981" stroke-width="8" fill="none" 
+                                    stroke-dasharray="251.2" 
+                                    stroke-dashoffset="{{ 251.2 * (1 - (insights.productivity_score|default(0)/100)) }}"
+                                    stroke-linecap="round" class="progress-ring"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-bolt text-green-500 text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emails Processed -->
+            <div class="stat-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-envelope text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Emails Processed</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                            {{ insights.total_emails_processed|default(0) }}
+                        </p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">All time analysis</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reading Speed -->
+            <div class="stat-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-gauge-high text-purple-600 dark:text-purple-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Avg Reading Speed</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                            {{ insights.average_reading_speed|default(0)|int }}
+                        </p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Words per minute</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Saved -->
+            <div class="stat-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-clock text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Time Saved</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                            {{ (insights.total_emails_processed|default(0) * 1.5)|int }}
+                        </p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Minutes estimated</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 px-4 sm:px-0">
+            <!-- Left Column -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Reading Habits Chart -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Reading Habits Analysis</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-lg font-medium">Weekly</button>
+                            <button class="px-3 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg font-medium">Monthly</button>
+                        </div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="readingHabitsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Topic Interests -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Your Top Interests</h3>
+                    <div class="space-y-4">
+                        {% for topic, score in (insights.top_interests|default({})).items() %}
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-hashtag text-white text-sm"></i>
+                                </div>
+                                <span class="font-medium text-gray-900 dark:text-white capitalize">{{ topic }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-3">
+                                    <div class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full" 
+                                         style="width: {{ (score * 100)|int }}%"></div>
+                                </div>
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400 w-8 text-right">
+                                    {{ (score * 100)|int }}%
+                                </span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-chart-pie text-4xl mb-3 opacity-50"></i>
+                            <p>More data needed to show your interests</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-6">
+                <!-- Active Hours -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Peak Activity Hours</h3>
+                    <div class="space-y-4">
+                        {% for hour in (insights.preferred_active_hours|default([])) %}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-clock text-purple-500 mr-3"></i>
+                                <span class="font-medium text-gray-900 dark:text-white">{{ hour }}</span>
+                            </div>
+                            <span class="px-2 py-1 text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full font-medium">
+                                Active
+                            </span>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-clock text-2xl mb-2 opacity-50"></i>
+                            <p class="text-sm">Activity data loading...</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- AI Recommendations -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+                        <i class="fas fa-robot text-purple-500 mr-2"></i>
+                        AI Recommendations
+                    </h3>
+                    <div class="space-y-4">
+                        {% for recommendation in (insights.recommendations|default([])) %}
+                        <div class="flex items-start p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+                            <i class="fas fa-lightbulb text-yellow-500 mt-1 mr-3"></i>
+                            <p class="text-sm text-blue-800 dark:text-blue-200">{{ recommendation }}</p>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-robot text-2xl mb-2 opacity-50"></i>
+                            <p class="text-sm">More data needed for personalized recommendations</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Summary Preferences -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Your Summary Style</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Format</span>
+                            <span class="font-medium text-gray-900 dark:text-white capitalize">
+                                {{ insights.summary_preferences.format|default('bullet_points')|replace('_', ' ') }}
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Length</span>
+                            <span class="font-medium text-gray-900 dark:text-white capitalize">
+                                {{ insights.summary_preferences.length|default('medium') }}
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Tone</span>
+                            <span class="font-medium text-gray-900 dark:text-white capitalize">
+                                {{ insights.summary_preferences.tone|default('professional') }}
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">AI Confidence</span>
+                            <span class="font-medium text-gray-900 dark:text-white">
+                                {{ ((insights.summary_preferences.confidence|default(0.5)) * 100)|int }}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Progress -->
+        <div class="mt-8 px-4 sm:px-0">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Weekly Progress</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="text-center p-4 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">{{ (insights.total_emails_processed|default(0) / 4)|int }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Emails/Week</div>
+                    </div>
+                    <div class="text-center p-4 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ ((insights.total_emails_processed|default(0) * 1.5) / 4)|int }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Minutes Saved</div>
+                    </div>
+                    <div class="text-center p-4 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600 dark:text-green-400">94%</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Accuracy</div>
+                    </div>
+                    <div class="text-center p-4 bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">A</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Productivity Grade</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const icon = themeToggle.querySelector('i');
+            if (html.classList.contains('dark')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Reading Habits Chart
+        const readingCtx = document.getElementById('readingHabitsChart').getContext('2d');
+        const readingChart = new Chart(readingCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Reading Speed (WPM)',
+                    data: [210, 195, 230, 245, 220, 180, 160],
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Emails Processed',
+                    data: [12, 18, 15, 22, 19, 8, 5],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Smooth animations for stat cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('fade-in');
+            });
+        });
+
+        // Export functionality
+        document.querySelector('button:contains("Export Report")').addEventListener('click', function() {
+            // In a real app, this would trigger a PDF/download
+            alert('Export feature would generate a detailed PDF report in the full version!');
+        });
+    </script>
+</body>
+</html>

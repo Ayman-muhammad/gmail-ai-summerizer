@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - Gmail AI Summarizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Custom toggle styles */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #2563eb;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #2563eb;
+        }
+        .toggle-checkbox {
+            display: none;
+        }
+        .toggle-label {
+            cursor: pointer;
+            width: 60px;
+            height: 30px;
+            background: #d1d5db;
+            display: block;
+            border-radius: 100px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .toggle-label:after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 90px;
+            transition: 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .toggle-checkbox:checked + .toggle-label:after {
+            left: calc(100% - 3px);
+            transform: translateX(-100%);
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background: #2563eb;
+        }
+        
+        /* Smooth transitions for price changes */
+        .price-transition {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-envelope text-blue-600 text-2xl"></i>
+                    <span class="text-xl font-bold text-gray-800">MailMind AI</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/dashboard" class="text-gray-600 hover:text-blue-600">Dashboard</a>
+                    <a href="/features" class="text-gray-600 hover:text-blue-600">Features</a>
+                    <a href="/pricing" class="text-blue-600 font-semibold">Pricing</a>
+                    <a href="/docs" class="text-gray-600 hover:text-blue-600">API</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="auth/login" class="text-gray-600 hover:text-blue-600">Sign In</a>
+                    <a href="auth/register" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+                        Get Started Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Pricing Header -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                Simple, Transparent Pricing
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                Start free, upgrade as you grow. Enterprise-grade AI summarization at every level.
+            </p>
+            
+            <!-- Billing Toggle - FIXED -->
+            <div class="flex items-center justify-center space-x-4 mb-12">
+                <span class="text-gray-600 font-medium">Monthly</span>
+                <div class="relative">
+                    <input type="checkbox" id="billing-toggle" class="toggle-checkbox" checked>
+                    <label for="billing-toggle" class="toggle-label"></label>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-gray-900 font-semibold">Annual</span>
+                    <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">Save 20%</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Plans -->
+    <section class="py-12 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-3 gap-8">
+                
+                <!-- Free Plan -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 hover:shadow-xl transition duration-300">
+                    <div class="p-8">
+                        <div class="mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900">Starter</h3>
+                            <p class="text-gray-600 mt-2">Perfect for individual users</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-gray-900">$0</span>
+                            <span class="text-gray-600">/forever</span>
+                        </div>
+                        
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>100 emails/month summarized</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Basic AI summarization</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>7-day summary history</span>
+                            </li>
+                            <li class="flex items-center text-gray-400">
+                                <i class="fas fa-times mr-3"></i>
+                                <span>Self-learning personalization</span>
+                            </li>
+                            <li class="flex items-center text-gray-400">
+                                <i class="fas fa-times mr-3"></i>
+                                <span>Priority email detection</span>
+                            </li>
+                        </ul>
+                        
+                        <button class="w-full bg-gray-100 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-200 transition duration-200">
+                            Get Started Free
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pro Plan - Featured -->
+                <div class="bg-white rounded-2xl shadow-2xl border-2 border-blue-600 transform scale-105 relative">
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                        <span class="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            MOST POPULAR
+                        </span>
+                    </div>
+                    <div class="p-8">
+                        <div class="mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900">Professional</h3>
+                            <p class="text-gray-600 mt-2">For power users & small teams</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <!-- Monthly Price -->
+                            <div id="monthly-price" class="price-transition">
+                                <span class="text-4xl font-bold text-gray-900">$12</span>
+                                <span class="text-gray-600">/month</span>
+                            </div>
+                            <!-- Annual Price -->
+                            <div id="annual-price" class="price-transition hidden">
+                                <span class="text-4xl font-bold text-gray-900">$9.60</span>
+                                <span class="text-gray-600">/month</span>
+                                <div class="text-sm text-green-600 font-medium mt-1">Billed annually ($115.20/year)</div>
+                            </div>
+                        </div>
+                        
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>2,000 emails/month</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Advanced AI summarization</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Self-learning personalization</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Priority email detection</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>30-day summary history</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Knowledge graph access</span>
+                            </li>
+                        </ul>
+                        
+                        <button class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-200">
+                            Start 14-Day Free Trial
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 hover:shadow-xl transition duration-300">
+                    <div class="p-8">
+                        <div class="mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900">Enterprise</h3>
+                            <p class="text-gray-600 mt-2">For organizations & teams</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <span class="text-4xl font-bold text-gray-900">Custom</span>
+                        </div>
+                        
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Unlimited email processing</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Advanced self-learning AI</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Team collaboration features</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Custom knowledge models</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Dedicated support & SLAs</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>API access & webhooks</span>
+                            </li>
+                        </ul>
+                        
+                        <button class="w-full bg-gray-900 text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition duration-200">
+                            Contact Sales
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Comparison -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">Compare Plans</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b-2 border-gray-200">
+                            <th class="py-4 text-left">Features</th>
+                            <th class="py-4 text-center">Starter</th>
+                            <th class="py-4 text-center">Professional</th>
+                            <th class="py-4 text-center">Enterprise</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-4 font-semibold">AI Summarization</td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                        </tr>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-4 font-semibold">Self-Learning Personalization</td>
+                            <td class="py-4 text-center"><i class="fas fa-times text-red-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                        </tr>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-4 font-semibold">Knowledge Graph</td>
+                            <td class="py-4 text-center"><i class="fas fa-times text-red-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                        </tr>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-4 font-semibold">Priority Detection</td>
+                            <td class="py-4 text-center"><i class="fas fa-times text-red-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                        </tr>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-4 font-semibold">Team Collaboration</td>
+                            <td class="py-4 text-center"><i class="fas fa-times text-red-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-times text-red-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                        </tr>
+                        <tr class="border-b border-gray-100">
+                            <td class="py-4 font-semibold">API Access</td>
+                            <td class="py-4 text-center"><i class="fas fa-times text-red-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-times text-red-500"></i></td>
+                            <td class="py-4 text-center"><i class="fas fa-check text-green-500"></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">Frequently Asked Questions</h2>
+            
+            <div class="space-y-6">
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Can I upgrade or downgrade my plan?</h3>
+                    <p class="text-gray-600">Yes, you can change your plan at any time. Changes take effect immediately with pro-rated billing.</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Is my email data secure?</h3>
+                    <p class="text-gray-600">We use enterprise-grade security and never store your email content. All processing happens through secure, encrypted connections.</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">How does the self-learning feature work?</h3>
+                    <p class="text-gray-600">Our AI learns from your interactions - which summaries you read, edit, or ignore - to continuously improve relevance and personalization.</p>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Do you offer team discounts?</h3>
+                    <p class="text-gray-600">Yes! Contact our sales team for custom pricing for teams of 10+ users.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 bg-blue-600">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold text-white mb-4">Ready to Transform Your Email Experience?</h2>
+            <p class="text-blue-100 text-xl mb-8">Join thousands of professionals saving hours every week</p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="/register" class="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition duration-200">
+                    Start Free Trial
+                </a>
+                <a href="/demo" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-200">
+                    Schedule Demo
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-envelope text-blue-400 text-2xl"></i>
+                        <span class="text-xl font-bold">MailMind AI</span>
+                    </div>
+                    <p class="text-gray-400">AI-powered email summarization that learns and adapts to your needs.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">Features</a></li>
+                        <li><a href="#" class="hover:text-white">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white">API</a></li>
+                        <li><a href="#" class="hover:text-white">Security</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">About</a></li>
+                        <li><a href="#" class="hover:text-white">Blog</a></li>
+                        <li><a href="#" class="hover:text-white">Careers</a></li>
+                        <li><a href="#" class="hover:text-white">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white">GDPR</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 MailMind AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Billing toggle functionality - FIXED
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggle = document.getElementById('billing-toggle');
+            const monthlyPrice = document.getElementById('monthly-price');
+            const annualPrice = document.getElementById('annual-price');
+            
+            function updatePricing() {
+                if (toggle.checked) {
+                    // Annual billing selected
+                    monthlyPrice.classList.add('hidden');
+                    annualPrice.classList.remove('hidden');
+                } else {
+                    // Monthly billing selected
+                    monthlyPrice.classList.remove('hidden');
+                    annualPrice.classList.add('hidden');
+                }
+            }
+            
+            // Initialize
+            updatePricing();
+            
+            // Add event listener
+            toggle.addEventListener('change', updatePricing);
+        });
+    </script>
+</body>
+</html>

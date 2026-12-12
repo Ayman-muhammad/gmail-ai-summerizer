@@ -1,0 +1,992 @@
+{% extends "base.html" %}
+
+{% block title %}AI-Powered Email Summarization | {{ app_name }}{% endblock %}
+
+{% block body_class %}landing-page{% endblock %}
+
+{% block styles %}
+<style>
+    /* ======================= */
+    /* LANDING PAGE HERO */
+    /* ======================= */
+    .hero {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: var(--white);
+        padding: var(--space-20) 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .hero-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 var(--space-6);
+        position: relative;
+        z-index: 1;
+        text-align: center;
+    }
+
+    .hero-content {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .hero-title {
+        font-size: var(--font-size-4xl);
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: var(--space-6);
+        background: linear-gradient(135deg, var(--white) 0%, rgba(255,255,255,0.9) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    @media (min-width: 768px) {
+        .hero-title {
+            font-size: 4rem;
+        }
+    }
+
+    .hero-subtitle {
+        font-size: var(--font-size-xl);
+        line-height: 1.6;
+        margin-bottom: var(--space-8);
+        opacity: 0.9;
+        font-weight: 400;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: var(--space-4);
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: var(--space-12);
+    }
+
+    .hero-demo {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        padding: var(--space-8);
+        box-shadow: var(--shadow-2xl);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .demo-email {
+        background: var(--gray-50);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        margin-bottom: var(--space-6);
+        text-align: left;
+    }
+
+    .demo-email-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: var(--space-4);
+        padding-bottom: var(--space-3);
+        border-bottom: 1px solid var(--gray-200);
+    }
+
+    .demo-email-sender {
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+
+    .demo-email-subject {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: var(--space-3);
+    }
+
+    .demo-email-body {
+        color: var(--gray-700);
+        line-height: 1.6;
+        margin-bottom: var(--space-4);
+    }
+
+    .demo-summary {
+        background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        color: var(--white);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        text-align: left;
+    }
+
+    .demo-summary-header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+        font-weight: 600;
+    }
+
+    .demo-summary-content {
+        line-height: 1.6;
+        opacity: 0.9;
+    }
+
+    /* ======================= */
+    /* FEATURES SECTION */
+    /* ======================= */
+    .features {
+        padding: var(--space-20) 0;
+        background: var(--white);
+    }
+
+    .features-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 var(--space-6);
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: var(--space-12);
+    }
+
+    .section-title {
+        font-size: var(--font-size-3xl);
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: var(--space-4);
+    }
+
+    .section-subtitle {
+        font-size: var(--font-size-lg);
+        color: var(--gray-600);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-8);
+        margin-top: var(--space-12);
+    }
+
+    .feature-card {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-xl);
+        padding: var(--space-8);
+        transition: all var(--transition-base);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-2xl);
+        border-color: var(--primary-color);
+    }
+
+    .feature-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--space-6);
+        color: var(--white);
+        font-size: var(--font-size-2xl);
+    }
+
+    .feature-title {
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: var(--space-3);
+    }
+
+    .feature-description {
+        color: var(--gray-600);
+        line-height: 1.6;
+    }
+
+    /* ======================= */
+    /* HOW IT WORKS */
+    /* ======================= */
+    .how-it-works {
+        padding: var(--space-20) 0;
+        background: var(--gray-50);
+    }
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--space-8);
+        margin-top: var(--space-12);
+    }
+
+    .step {
+        text-align: center;
+        padding: var(--space-6);
+    }
+
+    .step-number {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: var(--white);
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--font-size-xl);
+        font-weight: 700;
+        margin: 0 auto var(--space-6);
+    }
+
+    .step-title {
+        font-size: var(--font-size-lg);
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: var(--space-3);
+    }
+
+    .step-description {
+        color: var(--gray-600);
+        line-height: 1.6;
+    }
+
+    /* ======================= */
+    /* TESTIMONIALS */
+    /* ======================= */
+    .testimonials {
+        padding: var(--space-20) 0;
+        background: var(--white);
+    }
+
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: var(--space-8);
+        margin-top: var(--space-12);
+    }
+
+    .testimonial-card {
+        background: var(--white);
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-xl);
+        padding: var(--space-8);
+        position: relative;
+    }
+
+    .testimonial-content {
+        color: var(--gray-700);
+        line-height: 1.6;
+        margin-bottom: var(--space-6);
+        font-style: italic;
+    }
+
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+    }
+
+    .author-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-full);
+        object-fit: cover;
+    }
+
+    .author-info h4 {
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: var(--space-1);
+    }
+
+    .author-role {
+        color: var(--gray-600);
+        font-size: var(--font-size-sm);
+    }
+
+    /* ======================= */
+    /* PRICING SECTION */
+    /* ======================= */
+    .pricing {
+        padding: var(--space-20) 0;
+        background: var(--gray-50);
+    }
+
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-8);
+        margin-top: var(--space-12);
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .pricing-card {
+        background: var(--white);
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-xl);
+        padding: var(--space-8);
+        text-align: center;
+        transition: all var(--transition-base);
+        position: relative;
+    }
+
+    .pricing-card.featured {
+        border-color: var(--primary-color);
+        transform: scale(1.05);
+        box-shadow: var(--shadow-2xl);
+    }
+
+    .pricing-card.featured::before {
+        content: 'Most Popular';
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--primary-color);
+        color: var(--white);
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+    }
+
+    .pricing-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-4px);
+    }
+
+    .pricing-card.featured:hover {
+        transform: scale(1.05) translateY(-4px);
+    }
+
+    .plan-name {
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: var(--space-2);
+    }
+
+    .plan-price {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: var(--space-2);
+    }
+
+    .plan-period {
+        color: var(--gray-600);
+        margin-bottom: var(--space-6);
+    }
+
+    .plan-features {
+        list-style: none;
+        margin-bottom: var(--space-8);
+        text-align: left;
+    }
+
+    .plan-feature {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+        color: var(--gray-700);
+    }
+
+    .plan-feature i {
+        color: var(--secondary-color);
+    }
+
+    /* ======================= */
+    /* CTA SECTION */
+    /* ======================= */
+    .cta {
+        padding: var(--space-20) 0;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: var(--white);
+        text-align: center;
+    }
+
+    .cta-title {
+        font-size: var(--font-size-3xl);
+        font-weight: 700;
+        margin-bottom: var(--space-4);
+    }
+
+    .cta-subtitle {
+        font-size: var(--font-size-lg);
+        opacity: 0.9;
+        margin-bottom: var(--space-8);
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* ======================= */
+    /* RESPONSIVE DESIGN */
+    /* ======================= */
+    @media (max-width: 768px) {
+        .hero {
+            padding: var(--space-12) 0;
+        }
+
+        .hero-title {
+            font-size: var(--font-size-3xl);
+        }
+
+        .hero-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-actions .btn {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .features-grid,
+        .steps,
+        .testimonials-grid,
+        .pricing-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pricing-card.featured {
+            transform: none;
+        }
+
+        .pricing-card.featured:hover {
+            transform: translateY(-4px);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .hero-demo {
+            padding: var(--space-4);
+        }
+
+        .feature-card,
+        .testimonial-card,
+        .pricing-card {
+            padding: var(--space-6);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-container">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                AI-Powered Email Summarization That <span style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Learns From You</span>
+            </h1>
+            <p class="hero-subtitle">
+                Transform your email overload into actionable insights. Our self-learning AI understands your priorities, 
+                extracts key actions, and delivers personalized summaries that save you hours every week.
+            </p>
+            
+            <div class="hero-actions">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Go to Dashboard
+                    </a>
+                {% else %}
+                <a href="{{ url_for('auth.google_auth') }}" class="btn btn-primary btn-lg">
+                        <i class="fab fa-google"></i>
+                        Sign In with Google
+                    </a>
+                    <a href="#features" class="btn btn-outline btn-lg" style="color: var(--white); border-color: var(--white);">
+                        <i class="fas fa-play-circle"></i>
+                        See How It Works
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Interactive Demo -->
+            <div class="hero-demo">
+                <div class="demo-email">
+                    <div class="demo-email-header">
+                        <div class="demo-email-sender">Sarah Chen - Project Update</div>
+                        <div class="demo-email-date">2:30 PM</div>
+                    </div>
+                    <div class="demo-email-subject">Q4 Planning Meeting Follow-up</div>
+                    <div class="demo-email-body">
+                        Hi team, following up on our Q4 planning session. We need to finalize the budget by Friday. 
+                        Marketing requires $50K for the holiday campaign, engineering needs approval for the new 
+                        infrastructure costs, and we're waiting on legal's review of the vendor contracts. 
+                        Please send your updates by EOD Thursday.
+                    </div>
+                </div>
+                
+                <div class="demo-summary">
+                    <div class="demo-summary-header">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Summary</span>
+                    </div>
+                    <div class="demo-summary-content">
+                        <strong>Action Required:</strong> Finalize Q4 budget by Friday. 
+                        <strong>Key Points:</strong> Marketing needs $50K approval, engineering requires infrastructure budget, 
+                        legal review pending. <strong>Deadline:</strong> Submit updates by Thursday EOD.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features">
+    <div class="features-container">
+        <div class="section-header">
+            <h2 class="section-title">Why Professionals Choose Our AI</h2>
+            <p class="section-subtitle">
+                Beyond basic summarization - our AI learns your work style and adapts to your needs
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <!-- Feature 1: Self-Learning -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="feature-title">Self-Learning Intelligence</h3>
+                <p class="feature-description">
+                    Our AI continuously learns from your email patterns, priorities, and feedback. 
+                    It gets smarter over time, understanding what matters most to you personally.
+                </p>
+            </div>
+            
+            <!-- Feature 2: Action-Oriented -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3 class="feature-title">Action-Oriented Summaries</h3>
+                <p class="feature-description">
+                    Don't just read summaries - get clear action items, deadlines, and priorities 
+                    extracted automatically from your emails.
+                </p>
+            </div>
+            
+            <!-- Feature 3: Personalization -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-cog"></i>
+                </div>
+                <h3 class="feature-title">Deep Personalization</h3>
+                <p class="feature-description">
+                    The AI learns your projects, team members, and communication style to deliver 
+                    summaries that match your exact preferences and workflow.
+                </p>
+            </div>
+            
+            <!-- Feature 4: Priority Detection -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <h3 class="feature-title">Smart Priority Detection</h3>
+                <p class="feature-description">
+                    Automatically identifies urgent emails, important conversations, and time-sensitive 
+                    requests based on your past behavior and preferences.
+                </p>
+            </div>
+            
+            <!-- Feature 5: Monetization Ready -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <h3 class="feature-title">Enterprise-Grade Features</h3>
+                <p class="feature-description">
+                    Advanced analytics, team management, API access, and custom AI model training 
+                    for organizations that need more power.
+                </p>
+            </div>
+            
+            <!-- Feature 6: Privacy Focused -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Privacy First</h3>
+                <p class="feature-description">
+                    Your data stays yours. We use enterprise-grade security and give you full control 
+                    over your data and AI learning preferences.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-it-works">
+    <div class="features-container">
+        <div class="section-header">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">
+                Get started in minutes and watch the AI learn from you
+            </p>
+        </div>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3 class="step-title">Connect Your Gmail</h3>
+                <p class="step-description">
+                    Secure OAuth connection that only requests read access to your emails. 
+                    Your data remains private and encrypted.
+                </p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3 class="step-title">AI Starts Learning</h3>
+                <p class="step-description">
+                    Our AI analyzes your email patterns, learns your priorities, and builds 
+                    your personal knowledge graph automatically.
+                </p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3 class="step-title">Get Smart Summaries</h3>
+                <p class="step-description">
+                    Receive AI-powered summaries that extract actions, deadlines, and key 
+                    information tailored to your specific needs.
+                </p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3 class="step-title">AI Adapts & Improves</h3>
+                <p class="step-description">
+                    The more you use it, the smarter it gets. Provide feedback and watch 
+                    the AI continuously improve its understanding of your work style.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials">
+    <div class="features-container">
+        <div class="section-header">
+            <h2 class="section-title">Loved by Professionals</h2>
+            <p class="section-subtitle">
+                See how our AI email summarization is transforming workflows
+            </p>
+        </div>
+        
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    "This isn't just another AI tool - it actually learns what's important to me. 
+                    The action-oriented summaries save me 2+ hours every day on email management."
+                </div>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" 
+                         alt="Sarah Johnson" class="author-avatar">
+                    <div class="author-info">
+                        <h4>Sarah Johnson</h4>
+                        <div class="author-role">Product Manager at TechCorp</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    "The self-learning capability is incredible. After a week, it knew my projects 
+                    and team members better than some of my actual team members!"
+                </div>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" 
+                         alt="Michael Chen" class="author-avatar">
+                    <div class="author-info">
+                        <h4>Michael Chen</h4>
+                        <div class="author-role">CTO at StartupXYZ</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    "Finally, an AI that doesn't just summarize but tells me what I need to DO. 
+                    The action item extraction has made me significantly more productive."
+                </div>
+                <div class="testimonial-author">
+                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" 
+                         alt="Emily Rodriguez" class="author-avatar">
+                    <div class="author-info">
+                        <h4>Emily Rodriguez</h4>
+                        <div class="author-role">Marketing Director</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+{% if enable_subscriptions %}
+<section class="pricing">
+    <div class="features-container">
+        <div class="section-header">
+            <h2 class="section-title">Simple, Transparent Pricing</h2>
+            <p class="section-subtitle">
+                Start free, upgrade as you grow. No hidden fees, cancel anytime.
+            </p>
+        </div>
+        
+        <div class="pricing-grid">
+            <!-- Free Plan -->
+            <div class="pricing-card">
+                <div class="plan-name">Free</div>
+                <div class="plan-price">$0</div>
+                <div class="plan-period">forever</div>
+                
+                <ul class="plan-features">
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>50 email summaries per month</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Basic AI summarization</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Self-learning capabilities</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Email dashboard</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-times" style="color: var(--gray-400);"></i>
+                        <span style="color: var(--gray-400);">Action item extraction</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-times" style="color: var(--gray-400);"></i>
+                        <span style="color: var(--gray-400);">Priority detection</span>
+                    </li>
+                </ul>
+                
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg" style="width: 100%;">
+                        Current Plan
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.google_auth') }}" class="btn btn-outline btn-lg" style="width: 100%;">
+                        Get Started Free
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Pro Plan -->
+            <div class="pricing-card featured">
+                <div class="plan-name">Pro</div>
+                <div class="plan-price">$9.99</div>
+                <div class="plan-period">per month</div>
+                
+                <ul class="plan-features">
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>1,000 email summaries per month</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Advanced AI with personalization</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Action item extraction</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Priority & sentiment detection</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Enhanced self-learning</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Priority email support</span>
+                    </li>
+                </ul>
+                
+                {% if current_user.is_authenticated %}
+                    <button onclick="handleSubscription('pro')" class="btn btn-primary btn-lg" style="width: 100%;">
+                        Upgrade to Pro
+                    </button>
+                {% else %}
+                    <a href="{{ url_for('auth.google_auth') }}" class="btn btn-primary btn-lg" style="width: 100%;">
+                        Start Pro Trial
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Premium Plan -->
+            <div class="pricing-card">
+                <div class="plan-name">Premium</div>
+                <div class="plan-price">$24.99</div>
+                <div class="plan-period">per month</div>
+                
+                <ul class="plan-features">
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>10,000 email summaries per month</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>All Pro features included</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Team management dashboard</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>API access</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Custom AI model training</span>
+                    </li>
+                    <li class="plan-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Dedicated account manager</span>
+                    </li>
+                </ul>
+                
+                {% if current_user.is_authenticated %}
+                    <button onclick="handleSubscription('premium')" class="btn btn-outline btn-lg" style="width: 100%;">
+                        Go Premium
+                    </button>
+                {% else %}
+                    <a href="{{ url_for('auth.google_auth') }}" class="btn btn-outline btn-lg" style="width: 100%;">
+                        Start Premium Trial
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Final CTA -->
+<section class="cta">
+    <div class="features-container">
+        <h2 class="cta-title">Ready to Transform Your Email Experience?</h2>
+        <p class="cta-subtitle">
+            Join thousands of professionals who save hours every week with AI-powered email summarization 
+            that actually learns from them.
+        </p>
+        
+        <div class="hero-actions">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg" style="background: var(--white); color: var(--primary-color);">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.google_auth') }}" class="btn btn-primary btn-lg" style="background: var(--white); color: var(--primary-color);">
+                    <i class="fab fa-google"></i>
+                    Start Free with Google
+                </a>
+                <a href="#features" class="btn btn-outline btn-lg" style="color: var(--white); border-color: var(--white);">
+                    <i class="fas fa-info-circle"></i>
+                    Learn More
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add interactive animations
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate feature cards on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe feature cards and testimonials
+        document.querySelectorAll('.feature-card, .testimonial-card, .pricing-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+
+        // Demo email animation
+        const demoEmail = document.querySelector('.demo-email');
+        if (demoEmail) {
+            setTimeout(() => {
+                demoEmail.style.transform = 'scale(1.02)';
+                demoEmail.style.transition = 'transform 0.3s ease';
+                
+                setTimeout(() => {
+                    demoEmail.style.transform = 'scale(1)';
+                }, 300);
+            }, 1000);
+        }
+    });
+
+    // Handle subscription buttons
+    function handleSubscription(planId) {
+        if (!window.authManager?.requireAuth()) return;
+        
+        Utils.showToast(`Starting ${planId} subscription...`, 'info');
+        
+        // In a real implementation, this would call the monetization manager
+        setTimeout(() => {
+            window.monetizationManager?.handleSubscription(planId);
+        }, 1000);
+    }
+</script>
+{% endblock %}
